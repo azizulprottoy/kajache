@@ -6,9 +6,11 @@ import 'package:get/get.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:kaj_ache/core/utils/app_services.dart';
+
 import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/translation_keys.dart';
-import '../../../shared/widgets/success_model.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import '../../home/models/category_response_model.dart';
 import '../../home/repository/home_repository.dart';
 import '../../main/controller/main_controller.dart';
@@ -74,11 +76,7 @@ class InstantServiceController extends GetxController {
     if (mainCtrl.isServiceProvider) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Get.back();
-        Get.snackbar(
-          TKeys.error.tr,
-          TKeys.techniciansCannotPost.tr,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppServices.showError(TKeys.techniciansCannotPost.tr, title: TKeys.error.tr);
       });
       return;
     }
@@ -149,15 +147,7 @@ class InstantServiceController extends GetxController {
     final priceMax = int.tryParse(priceMaxController.text.trim()) ?? 0;
 
     if (priceMin > priceMax) {
-      Get.snackbar(
-        TKeys.validation.tr,
-        TKeys.invalidPriceRangeError.tr,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade50,
-        colorText: Colors.red.shade700,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 14,
-      );
+      AppServices.showWarning(TKeys.invalidPriceRangeError.tr, title: TKeys.validation.tr);
       return;
     }
 
@@ -170,15 +160,7 @@ class InstantServiceController extends GetxController {
             : null;
     if (detailsError != null) {
       isLoading.value = false;
-      Get.snackbar(
-        TKeys.validation.tr,
-        detailsError,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade50,
-        colorText: Colors.red.shade700,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 14,
-      );
+      AppServices.showWarning(detailsError, title: TKeys.validation.tr);
       return;
     }
 
@@ -208,7 +190,7 @@ class InstantServiceController extends GetxController {
       );
 
       await Get.dialog(
-        SuccessModal(
+        AppDialog(
           title: TKeys.instantServiceSubmitted.tr,
           message: TKeys.instantServiceSubmittedMsg.tr,
           yesText: TKeys.myInstantServices.tr,
@@ -226,11 +208,7 @@ class InstantServiceController extends GetxController {
         barrierDismissible: false,
       );
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoading.value = false;
     }

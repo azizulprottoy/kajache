@@ -6,7 +6,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../../core/error/api_error.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../core/utils/app_services.dart';
-import '../../../shared/widgets/success_model.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import '../arguments/otp_argument.dart';
 import '../repository/auth_repository.dart';
 
@@ -96,11 +96,7 @@ class _OtpPageState extends State<OtpPage> {
 
   void _verifyOtp() {
     if (otp.length != 6) {
-      Get.snackbar(
-        TKeys.error.tr,
-        TKeys.enterOtp.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showWarning(TKeys.enterOtp.tr, title: TKeys.error.tr);
       return;
     }
 
@@ -119,7 +115,7 @@ class _OtpPageState extends State<OtpPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => SuccessModal(
+      builder: (_) => AppDialog(
         title: TKeys.success.tr,
         message: TKeys.accountVerified.tr,
         yesText: TKeys.ok.tr,

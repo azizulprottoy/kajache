@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/responsive.dart';
 import 'shimmer_helpers.dart';
 
 class HomeShimmer extends StatelessWidget {
@@ -25,8 +26,13 @@ class HomeShimmer extends StatelessWidget {
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: Responsive.responsiveValue(
+                  context,
+                  mobile: 4,
+                  tablet: 5,
+                  desktop: 6,
+                ),
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 8,
                 childAspectRatio: 0.8,

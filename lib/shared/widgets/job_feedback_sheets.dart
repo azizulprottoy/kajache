@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../core/utils/app_services.dart';
 import '../../core/utils/translation_keys.dart';
+import 'app_dialog.dart';
 
 /// Shared UI for the instant-service and recruitment-request flows:
 /// status notices, confirm/cancel dialogs, and the "rate technician" and
@@ -74,22 +76,15 @@ Future<bool> showJobConfirmDialog(
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(TKeys.cancel.tr),
-        ),
-        FilledButton(
-          style: destructive
-              ? FilledButton.styleFrom(backgroundColor: Theme.of(dialogContext).colorScheme.error)
-              : null,
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(TKeys.confirm.tr),
-        ),
-      ],
+    builder: (dialogContext) => AppDialog(
+      type: AppDialogType.warning,
+      title: title,
+      message: message,
+      yesText: TKeys.confirm.tr,
+      noText: TKeys.cancel.tr,
+      destructive: destructive,
+      onYes: () => Navigator.of(dialogContext).pop(true),
+      onNo: () => Navigator.of(dialogContext).pop(false),
     ),
   );
   return result ?? false;
@@ -184,11 +179,7 @@ class _JobReviewSheetState extends State<JobReviewSheet> {
     final success = await widget.onSubmit(_rating, _commentController.text.trim());
     if (!success || !mounted) return;
     Navigator.of(context).pop();
-    Get.snackbar(
-      TKeys.thankYou.tr,
-      TKeys.technicianReviewSubmitted.tr,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    AppServices.showSuccess(TKeys.technicianReviewSubmitted.tr, title: TKeys.thankYou.tr);
   }
 
   @override
@@ -310,11 +301,7 @@ class _JobComplaintSheetState extends State<JobComplaintSheet> {
     if (!success || !mounted) return;
 
     Navigator.of(context).pop();
-    Get.snackbar(
-      TKeys.complaintSubmitted.tr,
-      TKeys.complaintSubmittedMsg.tr,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    AppServices.showSuccess(TKeys.complaintSubmittedMsg.tr, title: TKeys.complaintSubmitted.tr);
   }
 
   @override

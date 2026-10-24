@@ -1,6 +1,7 @@
 import 'package:kaj_ache/core/error/api_error.dart';
 import 'package:get/get.dart';
 
+import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../home/models/category_response_model.dart';
 import '../arguments/category_details_arguments.dart';
 import '../model/category_services_response_model.dart';
@@ -36,11 +37,7 @@ class CategoryDetailsController extends GetxController {
 
     } else {
       Get.back();
-      Get.snackbar(
-        'Error',
-        'Category ID not found',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError('Category ID not found');
     }
   }
 
@@ -53,11 +50,7 @@ class CategoryDetailsController extends GetxController {
       category.value = data;
     })
         .catchError((error) {
-      Get.snackbar(
-        'Error',
-        apiErrorMessage(error),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(error));
     })
         .whenComplete(() {
       isLoading.value = false;

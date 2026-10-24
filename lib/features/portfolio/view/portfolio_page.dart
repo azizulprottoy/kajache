@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:get/get.dart';
 
+import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/shimmers/portfolio_shimmer.dart';
 import '../../../shared/widgets/common_app_bar.dart';
@@ -234,27 +235,12 @@ class PortfolioPage extends GetView<PortfolioController> {
     BuildContext context,
     PortfolioItem item,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(TKeys.deletePortfolioConfirm.tr),
-        content: const Text(
-          'This portfolio item will be permanently deleted.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(TKeys.cancel.tr),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(TKeys.delete.tr),
-          ),
-        ],
-      ),
+    final confirmed = await AppServices.showConfirm(
+      title: TKeys.deletePortfolioConfirm.tr,
+      message: 'This portfolio item will be permanently deleted.',
+      confirmText: TKeys.delete.tr,
+      cancelText: TKeys.cancel.tr,
+      destructive: true,
     );
 
     if (confirmed == true) {

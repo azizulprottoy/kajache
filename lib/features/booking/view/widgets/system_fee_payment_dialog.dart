@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
 
+import '../../../../core/utils/app_services.dart';
 import '../../../../core/utils/translation_keys.dart';
 import '../../../payments/models/payment_method_model.dart';
 import '../../../payments/repository/payment_repository.dart';
@@ -192,9 +193,7 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
                             Clipboard.setData(
                               ClipboardData(text: selectedMethod.account),
                             );
-                            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                              const SnackBar(content: Text('Copied')),
-                            );
+                            AppServices.showInfo('Copied');
                           },
                         ),
                       ],

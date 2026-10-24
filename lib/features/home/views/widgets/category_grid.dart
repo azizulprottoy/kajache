@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/category_response_model.dart';
 import '../../../../shared/shimmers/category_shimmer.dart';
+import '../../../../core/utils/responsive.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
 
 class CategoryGrid extends StatelessWidget {
@@ -37,8 +38,30 @@ class CategoryGrid extends StatelessWidget {
       );
     }
 
-    // Image (60) + padding/gap, plus room for two label lines at the
-    // current text scale so long (e.g. Bangla) names never overflow.
+    // Fewer columns + a bigger image on tablets/desktops, instead of more
+    // columns at the same image size (which keeps tiles dense but the
+    // image itself still phone-sized).
+    final imageSize = Responsive.responsiveValue(
+      context,
+      mobile: 60.0,
+      tablet: 100.0,
+      desktop: 130.0,
+    );
+    final iconSize = Responsive.responsiveValue(
+      context,
+      mobile: 34.0,
+      tablet: 56.0,
+      desktop: 72.0,
+    );
+    final crossAxisCount = Responsive.responsiveValue(
+      context,
+      mobile: 4,
+      tablet: 5,
+      desktop: 6,
+    );
+
+    // Image + padding/gap, plus room for two label lines at the current
+    // text scale so long (e.g. Bangla) names never overflow.
     final labelLineHeight = MediaQuery.textScalerOf(context)
             .scale(theme.textTheme.labelSmall?.fontSize ?? 11) *
         1.2;
@@ -48,10 +71,10 @@ class CategoryGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       itemCount: categories.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
+        crossAxisCount: crossAxisCount,
         mainAxisSpacing: 3,
         crossAxisSpacing: 15,
-        mainAxisExtent: 68 + labelLineHeight * 2,
+        mainAxisExtent: imageSize + 8 + labelLineHeight * 2,
       ),
       itemBuilder: (context, index) {
         final category = categories[index];
@@ -70,13 +93,13 @@ class CategoryGrid extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                     child: AppNetworkImage(
                       category.imageLink,
-                      width: 60,
-                      height: 60,
+                      width: imageSize,
+                      height: imageSize,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Icon(
                         Icons.category_outlined,
                         color: colorScheme.primary,
-                        size: 34,
+                        size: iconSize,
                       ),
                     ),
                   )
@@ -84,7 +107,7 @@ class CategoryGrid extends StatelessWidget {
                   Icon(
                     Icons.category_outlined,
                     color: colorScheme.primary,
-                    size: 34,
+                    size: iconSize,
                   ),
                 const SizedBox(height: 2),
                 Text(

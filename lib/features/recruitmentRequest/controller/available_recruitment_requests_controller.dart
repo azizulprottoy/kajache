@@ -1,6 +1,7 @@
 import 'package:kaj_ache/core/error/api_error.dart';
 import 'package:get/get.dart';
 
+import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../model/recruitment_request_model.dart';
 import '../repository/recruitment_request_repository.dart';
@@ -58,11 +59,7 @@ class AvailableRecruitmentRequestsController extends GetxController {
       await repository.submitComplaint(current.id, title: title, reason: reason);
       return true;
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSubmittingComplaint.value = false;
@@ -75,11 +72,7 @@ class AvailableRecruitmentRequestsController extends GetxController {
       final list = await repository.getAvailableRecruitmentRequests();
       availableRequests.assignAll(list);
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoading.value = false;
     }
@@ -94,11 +87,7 @@ class AvailableRecruitmentRequestsController extends GetxController {
       final detail = await repository.getRecruitmentRequest(id);
       selectedRequest.value = detail;
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoadingDetails.value = false;
     }
@@ -139,11 +128,7 @@ class AvailableRecruitmentRequestsController extends GetxController {
 
       return true;
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSubmittingBid.value = false;

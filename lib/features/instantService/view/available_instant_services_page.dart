@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:get/get.dart';
 
+import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/booking_status_helper.dart';
@@ -459,11 +460,7 @@ class _InstantServiceDetailsSheet extends StatelessWidget {
                               final success = await controller.acceptJob();
                               if (!success) return;
                               if (Get.isBottomSheetOpen ?? false) Get.back();
-                              Get.snackbar(
-                                TKeys.success.tr,
-                                TKeys.jobAcceptedMsg.tr,
-                                snackPosition: SnackPosition.BOTTOM,
-                              );
+                              AppServices.showSuccess(TKeys.jobAcceptedMsg.tr, title: TKeys.success.tr);
                             },
                       icon: controller.isAccepting.value
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -621,10 +618,9 @@ class _InstantServiceBidSheetState extends State<_InstantServiceBidSheet> {
 
     if (!success || !mounted) return;
     Navigator.of(context).pop();
-    Get.snackbar(
-      widget.isEditMode ? TKeys.bidUpdated.tr : TKeys.bidSubmitted.tr,
+    AppServices.showSuccess(
       widget.isEditMode ? TKeys.bidUpdatedMsg.tr : TKeys.bidSubmittedMsg.tr,
-      snackPosition: SnackPosition.BOTTOM,
+      title: widget.isEditMode ? TKeys.bidUpdated.tr : TKeys.bidSubmitted.tr,
     );
   }
 

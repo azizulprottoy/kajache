@@ -3,6 +3,7 @@ import '../../../app/theme/context_extension.dart';
 import 'package:get/get.dart';
 
 import '../../app/routes/app_routes.dart';
+import '../../core/utils/app_services.dart';
 import '../../core/utils/media_url_helper.dart';
 import '../../shared/shimmers/booking_details_shimmer.dart';
 import '../../shared/widgets/common_app_bar.dart';
@@ -687,10 +688,9 @@ class _BidSheetState extends State<_BidSheet> {
     );
     if (!success || !mounted) return;
     Navigator.of(context).pop();
-    Get.snackbar(
-      widget.isEditMode ? TKeys.bidUpdated.tr : TKeys.bidSubmitted.tr,
+    AppServices.showSuccess(
       widget.isEditMode ? TKeys.bidUpdatedMsg.tr : TKeys.bidSubmittedMsg.tr,
-      snackPosition: SnackPosition.BOTTOM,
+      title: widget.isEditMode ? TKeys.bidUpdated.tr : TKeys.bidSubmitted.tr,
     );
   }
 

@@ -6,7 +6,7 @@ import '../../../core/utils/translation_keys.dart';
 import '../../../core/utils/media_url_helper.dart';
 import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/custom_button.dart';
-import '../../../shared/widgets/success_model.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import 'package:flutter_html/flutter_html.dart';
 import '../../booking/arguments/service_booking_arguments.dart';
 import '../../home/models/available_booking_response_model.dart';
@@ -17,6 +17,7 @@ import '../../advertisements/widget/ad_banner.dart';
 import '../controller/service_details_controller.dart';
 import '../model/comment_model.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
+import '../../../core/utils/responsive.dart';
 
 
 
@@ -129,18 +130,30 @@ class ServiceDetailsPage extends GetView<ServiceDetailsController> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              // 16:10, the same shape the website uses for service images
+              // 16:10 on phone, taller frame on tablet/desktop; fit is
+              // BoxFit.contain so the full image always shows, never cropped.
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: AspectRatio(
-                  aspectRatio: 16 / 10,
+                  aspectRatio: Responsive.responsiveValue<double>(
+                    context,
+                    mobile: 16 / 10,
+                    tablet: 21 / 9,
+                    desktop: 21 / 8,
+                  ),
                   child: service.image.isNotEmpty
-                      ? AppNetworkImage(
-                    MediaUrlHelper.resolve(service.image),
+                      ? Container(
                     width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) =>
-                        _ImageFallback(colorScheme: colorScheme),
+                    height: double.infinity,
+                    color: colorScheme.surfaceContainerLowest,
+                    child: AppNetworkImage(
+                      MediaUrlHelper.resolve(service.image),
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) =>
+                          _ImageFallback(colorScheme: colorScheme),
+                    ),
                   )
                       : _ImageFallback(colorScheme: colorScheme),
                 ),
@@ -702,7 +715,7 @@ class _BiddingBottomSheetState extends State<BiddingBottomSheet> {
       if (Get.context != null) {
         showDialog(
           context: Get.context!,
-          builder: (_) => SuccessModal(
+          builder: (_) => AppDialog(
             title: widget.isEditMode
                 ? TKeys.bidUpdated.tr
                 : TKeys.bidSubmitted.tr,

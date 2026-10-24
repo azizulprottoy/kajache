@@ -1,4 +1,5 @@
 import 'package:kaj_ache/core/error/api_error.dart';
+import 'package:kaj_ache/core/utils/app_services.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -92,20 +93,18 @@ class PortfolioController extends GetxController {
 
     final currentProfile = profile.value;
     if (currentProfile == null || currentProfile.id.isEmpty) {
-      Get.snackbar(
-        'Unable to save',
+      AppServices.showWarning(
         'Technician profile information is missing.',
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Unable to save',
       );
       return false;
     }
 
     final image = selectedImage.value;
     if (image == null) {
-      Get.snackbar(
-        'Image required',
+      AppServices.showWarning(
         'Please select a portfolio image.',
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Image required',
       );
       return false;
     }
@@ -119,18 +118,10 @@ class PortfolioController extends GetxController {
         servicedetails: serviceDetailsController.text.trim(),
       );
       portfolioItems.insert(0, item);
-      Get.snackbar(
-        'Success',
-        'Portfolio work added successfully.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showSuccess('Portfolio work added successfully.');
       return true;
     } catch (error) {
-      Get.snackbar(
-        'Error',
-        _cleanError(error),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(_cleanError(error));
       return false;
     } finally {
       isSaving.value = false;
@@ -142,10 +133,9 @@ class PortfolioController extends GetxController {
 
     final currentProfile = profile.value;
     if (currentProfile == null || currentProfile.id.isEmpty) {
-      Get.snackbar(
-        'Unable to save',
+      AppServices.showWarning(
         'Technician profile information is missing.',
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Unable to save',
       );
       return false;
     }
@@ -163,18 +153,10 @@ class PortfolioController extends GetxController {
       final index = portfolioItems.indexWhere((item) => item.id == original.id);
       if (index >= 0) portfolioItems[index] = updated;
 
-      Get.snackbar(
-        'Success',
-        'Portfolio work updated successfully.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showSuccess('Portfolio work updated successfully.');
       return true;
     } catch (error) {
-      Get.snackbar(
-        'Error',
-        _cleanError(error),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(_cleanError(error));
       return false;
     } finally {
       isSaving.value = false;
@@ -186,17 +168,9 @@ class PortfolioController extends GetxController {
       deletingId.value = item.id;
       await _repository.deletePortfolio(item.id);
       portfolioItems.removeWhere((entry) => entry.id == item.id);
-      Get.snackbar(
-        'Deleted',
-        'Portfolio work deleted successfully.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showSuccess('Portfolio work deleted successfully.');
     } catch (error) {
-      Get.snackbar(
-        'Error',
-        _cleanError(error),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(_cleanError(error));
     } finally {
       deletingId.value = '';
     }

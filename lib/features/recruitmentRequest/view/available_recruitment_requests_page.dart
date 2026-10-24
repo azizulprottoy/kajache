@@ -3,6 +3,7 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:get/get.dart';
 
 import '../../../app/theme/context_extension.dart';
+import '../../../core/utils/app_services.dart';
 import '../../../core/utils/html_text.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/booking_status_helper.dart';
@@ -303,10 +304,9 @@ class _ApplySheetState extends State<_ApplySheet> {
     if (!success || !mounted) return;
 
     Navigator.of(context).pop();
-    Get.snackbar(
-      wasUpdate ? TKeys.applicationUpdated.tr : TKeys.applicationSubmitted.tr,
+    AppServices.showSuccess(
       wasUpdate ? '' : TKeys.applicationSubmittedMsg.tr,
-      snackPosition: SnackPosition.BOTTOM,
+      title: wasUpdate ? TKeys.applicationUpdated.tr : TKeys.applicationSubmitted.tr,
     );
   }
 

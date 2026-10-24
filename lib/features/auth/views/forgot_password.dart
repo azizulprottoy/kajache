@@ -5,7 +5,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../../core/error/api_error.dart';
 import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
-import '../../../shared/widgets/success_model.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import '../arguments/otp_argument.dart';
 import '../repository/auth_repository.dart';
 
@@ -82,7 +82,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
     if (!mounted) return;
     showDialog(
       context: context,
-      builder: (_) => SuccessModal(
+      builder: (_) => AppDialog(
         title: TKeys.success.tr,
         message: TKeys.passwordResetSuccess.tr,
         yesText: TKeys.ok.tr,

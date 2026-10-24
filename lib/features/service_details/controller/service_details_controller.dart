@@ -215,11 +215,8 @@ class ServiceDetailsController extends GetxController {
     final serviceId = service.value?.id;
 
     if (text.isEmpty) {
-      Get.snackbar(
-        TKeys.warning.tr,
-        TKeys.enterCommentFirst.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showWarning(TKeys.enterCommentFirst.tr,
+          title: TKeys.warning.tr);
       return;
     }
 
@@ -237,11 +234,7 @@ class ServiceDetailsController extends GetxController {
       );
       comments.insert(0, newComment);
       commentInputController.clear();
-      Get.snackbar(
-        TKeys.success.tr,
-        TKeys.commentPosted.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showSuccess(TKeys.commentPosted.tr, title: TKeys.success.tr);
     } catch (e) {
       AppServices.showApiError(e);
     } finally {
@@ -268,11 +261,8 @@ class ServiceDetailsController extends GetxController {
     final text = replyInputController.text.trim();
 
     if (text.isEmpty) {
-      Get.snackbar(
-        TKeys.warning.tr,
-        TKeys.enterReplyFirst.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showWarning(TKeys.enterReplyFirst.tr,
+          title: TKeys.warning.tr);
       return;
     }
 
@@ -292,11 +282,7 @@ class ServiceDetailsController extends GetxController {
 
       replyInputController.clear();
       openReplyId.value = null;
-      Get.snackbar(
-        TKeys.success.tr,
-        TKeys.replyPosted.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showSuccess(TKeys.replyPosted.tr, title: TKeys.success.tr);
     } catch (e) {
       AppServices.showApiError(e);
     } finally {

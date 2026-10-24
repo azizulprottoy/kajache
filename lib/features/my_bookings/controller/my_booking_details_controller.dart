@@ -232,8 +232,7 @@ class MyBookingDetailsController extends GetxController {
         transactionId: payment.transactionId,
       );
       await fetchBooking();
-      Get.snackbar(TKeys.success.tr, TKeys.bookingSubmittedMsg.tr,
-          snackPosition: SnackPosition.BOTTOM);
+      AppServices.showSuccess(TKeys.bookingSubmittedMsg.tr, title: TKeys.success.tr);
     } catch (e) {
       AppServices.showApiError(e);
     } finally {
@@ -249,8 +248,7 @@ class MyBookingDetailsController extends GetxController {
     try {
       await repository.cancelBid(bookingId, reason: reason);
       await fetchBooking();
-      Get.snackbar(TKeys.success.tr, 'Booking cancelled.',
-          snackPosition: SnackPosition.BOTTOM);
+      AppServices.showSuccess('Booking cancelled.', title: TKeys.success.tr);
       return true;
     } catch (e) {
       AppServices.showApiError(e);
@@ -266,10 +264,9 @@ class MyBookingDetailsController extends GetxController {
     }
 
     if (booking.value?.status.trim().toLowerCase() != 'in_progress') {
-      Get.snackbar(
-        'Unable to complete',
+      AppServices.showWarning(
         'Only an in-progress booking can be marked as completed',
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Unable to complete',
       );
       return false;
     }

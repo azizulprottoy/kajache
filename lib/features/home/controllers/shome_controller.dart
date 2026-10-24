@@ -1,6 +1,7 @@
 import 'package:kaj_ache/core/error/api_error.dart';
 import 'package:get/get.dart';
 
+import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../models/available_booking_response_model.dart';
 import '../repository/shome_repository.dart';
@@ -51,11 +52,7 @@ class SHomeController extends GetxController {
 
     _fetchInstantAndRecruitment();
     return _repository.getDashboard().then(_applyDashboard).catchError((error) {
-      Get.snackbar(
-        'error'.tr,
-        apiErrorMessage(error),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(error), title: 'error'.tr);
     }).whenComplete(() {
       isLoading.value = false;
     });

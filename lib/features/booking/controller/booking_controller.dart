@@ -10,7 +10,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../main/controller/main_controller.dart';
 import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
-import '../../../shared/widgets/success_model.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import '../arguments/service_booking_arguments.dart';
 import '../model/booking_request_model.dart';
 import '../repository/booking_repository.dart';
@@ -197,15 +197,7 @@ class BookingController extends GetxController {
   }
 
   void _showValidationError(String error) {
-    Get.snackbar(
-      TKeys.validation.tr,
-      error,
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.red.shade50,
-      colorText: Colors.red.shade700,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 14,
-    );
+    AppServices.showError(error, title: TKeys.validation.tr);
   }
 
   /// `asDraft` saves without paying; the draft is published later from
@@ -271,17 +263,13 @@ class BookingController extends GetxController {
       if (asDraft) {
         Get.until((r) => r.settings.name == AppRoutes.main);
         Get.toNamed(AppRoutes.myBookings);
-        Get.snackbar(
-          TKeys.success.tr,
-          TKeys.draftSaved.tr,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppServices.showSuccess(TKeys.draftSaved.tr, title: TKeys.success.tr);
         return;
       }
 
       /// 3. SHOW SUCCESS MODAL
       await Get.dialog(
-        SuccessModal(
+        AppDialog(
           title: TKeys.bookingSuccessful.tr,
           message:
           TKeys.bookingSubmittedMsg.tr,
@@ -312,15 +300,7 @@ class BookingController extends GetxController {
       final message = data is Map && data['message'] != null
           ? data['message'].toString()
           : 'Could not submit your booking. Please try again.';
-      Get.snackbar(
-        TKeys.error.tr,
-        message,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade50,
-        colorText: Colors.red.shade700,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 14,
-      );
+      AppServices.showError(message, title: TKeys.error.tr);
     } finally {
       isLoading.value = false;
     }

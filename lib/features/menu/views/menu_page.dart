@@ -210,35 +210,18 @@ class MenuPage extends StatelessWidget {
     );
   }
 
-  void _showLogoutDialog(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        title: Text(TKeys.logout.tr),
-        content: Text(TKeys.logoutConfirm.tr),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text(TKeys.cancel.tr),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: colorScheme.error,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () {
-              Get.back();
-              AppServices.logout();
-            },
-            child: Text(TKeys.logout.tr),
-          ),
-        ],
-      ),
+  Future<void> _showLogoutDialog(BuildContext context) async {
+    final confirmed = await AppServices.showConfirm(
+      title: TKeys.logout.tr,
+      message: TKeys.logoutConfirm.tr,
+      confirmText: TKeys.logout.tr,
+      cancelText: TKeys.cancel.tr,
+      destructive: true,
     );
+
+    if (confirmed == true) {
+      AppServices.logout();
+    }
   }
 }
 

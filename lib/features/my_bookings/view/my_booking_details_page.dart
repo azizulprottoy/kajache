@@ -4,6 +4,7 @@ import '../../../app/theme/context_extension.dart';
 import 'package:get/get.dart';
 
 import '../../../app/routes/app_routes.dart';
+import '../../../core/utils/app_services.dart';
 import '../../../core/utils/media_url_helper.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/common_app_bar.dart';
@@ -173,10 +174,9 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                                   await controller.completeTask();
                               if (!success) return;
 
-                              Get.snackbar(
-                                TKeys.taskCompleted.tr,
+                              AppServices.showSuccess(
                                 TKeys.taskCompletedMsg.tr,
-                                snackPosition: SnackPosition.BOTTOM,
+                                title: TKeys.taskCompleted.tr,
                               );
                             },
                       icon: controller.isCompletingTask.value
@@ -317,27 +317,14 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
   }
 
   Future<bool> _confirmTaskCompletion(BuildContext context) async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(TKeys.markTaskComplete.tr),
-        content: const Text(
-          'Confirm that the technician has finished this job.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(TKeys.cancel.tr),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(TKeys.confirm.tr),
-          ),
-        ],
-      ),
+    final confirmed = await AppServices.showConfirm(
+      title: TKeys.markTaskComplete.tr,
+      message: 'Confirm that the technician has finished this job.',
+      confirmText: TKeys.confirm.tr,
+      cancelText: TKeys.cancel.tr,
     );
 
-    return result ?? false;
+    return confirmed ?? false;
   }
 }
 
@@ -602,10 +589,9 @@ class _CombinedFeedbackSheetState extends State<_CombinedFeedbackSheet> {
 
     if (!success || !mounted) return;
     Navigator.of(context).pop();
-    Get.snackbar(
-      TKeys.thankYou.tr,
+    AppServices.showSuccess(
       TKeys.serviceReviewSubmitted.tr,
-      snackPosition: SnackPosition.BOTTOM,
+      title: TKeys.thankYou.tr,
     );
   }
 
@@ -1006,10 +992,9 @@ class _ComplaintSheetState extends State<_ComplaintSheet> {
     if (!success || !mounted) return;
 
     Navigator.of(context).pop();
-    Get.snackbar(
-      TKeys.complaintSubmitted.tr,
+    AppServices.showSuccess(
       TKeys.complaintSubmittedMsg.tr,
-      snackPosition: SnackPosition.BOTTOM,
+      title: TKeys.complaintSubmitted.tr,
     );
   }
 
@@ -1159,10 +1144,9 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
     if (!success || !mounted) return;
 
     Navigator.of(context).pop();
-    Get.snackbar(
-      TKeys.success.tr,
+    AppServices.showSuccess(
       'Payment confirmed. The technician can now start the job.',
-      snackPosition: SnackPosition.BOTTOM,
+      title: TKeys.success.tr,
     );
   }
 
@@ -1825,10 +1809,9 @@ class _BidderProfileSheet extends StatelessWidget {
                           if (Get.isBottomSheetOpen ?? false) {
                             Get.back();
                           }
-                          Get.snackbar(
-                            TKeys.success.tr,
+                          AppServices.showSuccess(
                             TKeys.technicianBooked.tr,
-                            snackPosition: SnackPosition.BOTTOM,
+                            title: TKeys.success.tr,
                           );
 
                           Get.bottomSheet(

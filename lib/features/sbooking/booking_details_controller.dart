@@ -98,8 +98,7 @@ class BookingDetailsController extends GetxController {
     try {
       await _repository.cancelBid(bookingId, reason: reason);
       await fetchBooking();
-      Get.snackbar(TKeys.success.tr, 'Bid cancelled.',
-          snackPosition: SnackPosition.BOTTOM);
+      AppServices.showSuccess('Bid cancelled.', title: TKeys.success.tr);
       return true;
     } catch (e) {
       AppServices.showApiError(e);
@@ -129,8 +128,7 @@ class BookingDetailsController extends GetxController {
     try {
       await _repository.markCashReceived(bookingId);
       await fetchBooking();
-      Get.snackbar(TKeys.success.tr, TKeys.cashReceivedConfirmed.tr,
-          snackPosition: SnackPosition.BOTTOM);
+      AppServices.showSuccess(TKeys.cashReceivedConfirmed.tr, title: TKeys.success.tr);
       return true;
     } catch (e) {
       AppServices.showApiError(e);

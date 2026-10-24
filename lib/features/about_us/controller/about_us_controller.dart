@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../core/utils/safe_links.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../model/social_media_model.dart';
@@ -32,11 +33,7 @@ class AboutUsController extends GetxController {
   Future<void> openLink(String url) async {
     // Links come from the server: only http/https/mailto/tel are opened.
     if (!await launchSafeUrl(url)) {
-      Get.snackbar(
-        TKeys.error.tr,
-        TKeys.couldNotOpenLink.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(TKeys.couldNotOpenLink.tr, title: TKeys.error.tr);
     }
   }
 }

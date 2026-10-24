@@ -1,7 +1,7 @@
 import 'package:kaj_ache/core/error/api_error.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../home/models/available_booking_response_model.dart';
 import '../repository/statistics_repository.dart';
@@ -57,23 +57,11 @@ class StatisticsController extends GetxController {
       return;
     }
 
-    final confirmed = await Get.dialog<bool>(
-      AlertDialog(
-        title: Text(TKeys.startBookingConfirm.tr),
-        content: const Text(
-          'The booking status will be changed to in progress.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: Text(TKeys.cancel.tr),
-          ),
-          FilledButton(
-            onPressed: () => Get.back(result: true),
-            child: Text(TKeys.makeInProgress.tr),
-          ),
-        ],
-      ),
+    final confirmed = await AppServices.showConfirm(
+      title: TKeys.startBookingConfirm.tr,
+      message: 'The booking status will be changed to in progress.',
+      confirmText: TKeys.makeInProgress.tr,
+      cancelText: TKeys.cancel.tr,
     );
 
     if (confirmed == true) {
@@ -94,17 +82,9 @@ class StatisticsController extends GetxController {
       await _repository.makeBookingInProgress(bookingId);
       await fetchAcceptedBookings();
 
-      Get.snackbar(
-        'Success',
-        'Booking is now in progress.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showSuccess('Booking is now in progress.', title: 'Success');
     } catch (error) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(error),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(error), title: TKeys.error.tr);
     } finally {
       processingBookingIds.remove(bookingId);
     }

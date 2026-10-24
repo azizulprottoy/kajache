@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/responsive.dart';
 import 'shimmer_helpers.dart';
 
 class ServiceDetailsShimmer extends StatelessWidget {
@@ -6,6 +7,15 @@ class ServiceDetailsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final heroAspectRatio = Responsive.responsiveValue<double>(
+      context,
+      mobile: 16 / 10,
+      tablet: 21 / 9,
+      desktop: 21 / 8,
+    );
+    final heroWidth = MediaQuery.sizeOf(context).width - 32;
+    final heroHeight = heroWidth / heroAspectRatio;
+
     return buildShimmer(
       context,
       child: ListView(
@@ -13,7 +23,7 @@ class ServiceDetailsShimmer extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           // Hero image
-          const ShimmerBox(height: 190, radius: 16),
+          ShimmerBox(height: heroHeight, radius: 16),
           const SizedBox(height: 20),
           // Title
           const ShimmerBox(height: 26, radius: 6),

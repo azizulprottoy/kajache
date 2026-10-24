@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
+import '../../app/theme/app_colors.dart';
 
-class SuccessModal extends StatelessWidget {
+enum AppDialogType { success, error, warning, info }
+
+/// The single popup style for the whole app: a centered rounded dialog with
+/// a colored icon badge. Used for one-button messages (success/error/
+/// warning/info) and for yes/no confirmations alike, so there's exactly one
+/// "swal"-style widget instead of several different-looking ones.
+class AppDialog extends StatelessWidget {
+  final AppDialogType type;
   final String title;
   final String message;
 
@@ -11,8 +19,13 @@ class SuccessModal extends StatelessWidget {
   final VoidCallback? onNo;
   final VoidCallback? onClose;
 
-  const SuccessModal({
+  /// Renders the yes/confirm button in the error color regardless of [type],
+  /// for destructive confirmations (delete, logout, cancel booking, ...).
+  final bool destructive;
+
+  const AppDialog({
     super.key,
+    this.type = AppDialogType.success,
     required this.title,
     required this.message,
     this.onYes,
@@ -20,12 +33,40 @@ class SuccessModal extends StatelessWidget {
     this.onClose,
     this.yesText,
     this.noText,
+    this.destructive = false,
   });
+
+  Color get _accentColor {
+    switch (type) {
+      case AppDialogType.success:
+        return AppColors.success;
+      case AppDialogType.error:
+        return AppColors.error;
+      case AppDialogType.warning:
+        return AppColors.warning;
+      case AppDialogType.info:
+        return AppColors.info;
+    }
+  }
+
+  IconData get _icon {
+    switch (type) {
+      case AppDialogType.success:
+        return Icons.check_rounded;
+      case AppDialogType.error:
+        return Icons.close_rounded;
+      case AppDialogType.warning:
+        return Icons.priority_high_rounded;
+      case AppDialogType.info:
+        return Icons.info_outline_rounded;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final accent = _accentColor;
 
     final hasNoButton = noText != null && onNo != null;
     final hasYesButton = yesText != null && onYes != null;
@@ -51,14 +92,10 @@ class SuccessModal extends StatelessWidget {
                     width: 72,
                     height: 72,
                     decoration: BoxDecoration(
-                      color: colorScheme.primary.withOpacity(0.10),
+                      color: accent.withOpacity(0.10),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.check_rounded,
-                      size: 40,
-                      color: colorScheme.primary,
-                    ),
+                    child: Icon(_icon, size: 40, color: accent),
                   ),
                   const SizedBox(height: 18),
                   Text(
@@ -103,6 +140,8 @@ class SuccessModal extends StatelessWidget {
                               onPressed: onYes,
                               style: FilledButton.styleFrom(
                                 minimumSize: const Size.fromHeight(48),
+                                backgroundColor:
+                                    destructive ? AppColors.error : null,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),

@@ -12,6 +12,7 @@ import '../controller/category_details_controller.dart';
 import '../model/category_services_response_model.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
 import '../../../core/utils/html_text.dart';
+import '../../../core/utils/responsive.dart';
 
 class CategoryDetailsPage extends GetView<CategoryDetailsController> {
   const CategoryDetailsPage({super.key});
@@ -50,16 +51,29 @@ class CategoryDetailsPage extends GetView<CategoryDetailsController> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: category.bannerImage.isNotEmpty
-                    ? AppNetworkImage(
-                  category.bannerImage,
-                  height: 190,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      _ImageFallback(colorScheme: colorScheme),
-                )
-                    : _ImageFallback(colorScheme: colorScheme),
+                child: AspectRatio(
+                  aspectRatio: Responsive.responsiveValue<double>(
+                    context,
+                    mobile: 16 / 9,
+                    tablet: 21 / 9,
+                    desktop: 21 / 8,
+                  ),
+                  child: category.bannerImage.isNotEmpty
+                      ? Container(
+                    width: double.infinity,
+                    height: double.infinity,
+                    color: colorScheme.surfaceContainerLowest,
+                    child: AppNetworkImage(
+                      category.bannerImage,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) =>
+                          _ImageFallback(colorScheme: colorScheme),
+                    ),
+                  )
+                      : _ImageFallback(colorScheme: colorScheme),
+                ),
               ),
 
               const SizedBox(height: 10),
@@ -248,7 +262,6 @@ class _ImageFallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 190,
       width: double.infinity,
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLowest,

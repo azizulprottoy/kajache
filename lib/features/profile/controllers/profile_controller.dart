@@ -219,14 +219,13 @@ class ProfileController extends GetxController {
     if (!formKey.currentState!.validate()) return;
 
     if (selectedDistrict.value == null) {
-      Get.snackbar('Missing', 'Please select a district',
-          snackPosition: SnackPosition.BOTTOM);
+      AppServices.showWarning('Please select a district', title: 'Missing');
       return;
     }
 
     if (isServiceProvider && selectedCategory.value == null) {
-      Get.snackbar('Missing', 'Please select a service category',
-          snackPosition: SnackPosition.BOTTOM);
+      AppServices.showWarning('Please select a service category',
+          title: 'Missing');
       return;
     }
 
@@ -252,8 +251,7 @@ class ProfileController extends GetxController {
         avatar: avatarFile.value,
       );
 
-      Get.snackbar('Success', 'Profile updated successfully',
-          snackPosition: SnackPosition.BOTTOM);
+      AppServices.showSuccess('Profile updated successfully');
 
       await fetchMyProfile(); // refresh with saved values
     } catch (e) {

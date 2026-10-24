@@ -7,8 +7,9 @@ import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../app/routes/app_routes.dart';
+import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
-import '../../../shared/widgets/success_model.dart';
+import '../../../shared/widgets/app_dialog.dart';
 import '../../payments/models/payment_method_model.dart';
 import '../../payments/repository/payment_repository.dart';
 import '../repository/recruitment_request_repository.dart';
@@ -131,15 +132,7 @@ class RecruitmentRequestController extends GetxController {
     final error = validateStep();
 
     if (error != null) {
-      Get.snackbar(
-        TKeys.validation.tr,
-        error,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade50,
-        colorText: Colors.red.shade700,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 14,
-      );
+      AppServices.showError(error, title: TKeys.validation.tr);
       return;
     }
 
@@ -161,11 +154,11 @@ class RecruitmentRequestController extends GetxController {
     // Validate all fields regardless of step
     final detailsError = _detailsError();
     if (detailsError != null) {
-      Get.snackbar(TKeys.validation.tr, detailsError, snackPosition: SnackPosition.BOTTOM);
+      AppServices.showWarning(detailsError, title: TKeys.validation.tr);
       return;
     }
     if (transactionIdController.text.trim().isEmpty) {
-      Get.snackbar(TKeys.validation.tr, TKeys.transactionIdRequired.tr, snackPosition: SnackPosition.BOTTOM);
+      AppServices.showWarning(TKeys.transactionIdRequired.tr, title: TKeys.validation.tr);
       return;
     }
 
@@ -174,10 +167,9 @@ class RecruitmentRequestController extends GetxController {
 
       final detailsHtml = (await detailsEditorController.getText()).trim();
       if (detailsHtml.length > detailsMaxLength) {
-        Get.snackbar(
-          TKeys.validation.tr,
+        AppServices.showWarning(
           TKeys.detailsTooLong.trParams({'max': '$detailsMaxLength'}),
-          snackPosition: SnackPosition.BOTTOM,
+          title: TKeys.validation.tr,
         );
         return;
       }
@@ -203,7 +195,7 @@ class RecruitmentRequestController extends GetxController {
         );
 
         await Get.dialog(
-          SuccessModal(
+          AppDialog(
             title: TKeys.recruitmentPosted.tr,
             message: TKeys.recruitmentPostedMsg.tr,
             yesText: TKeys.viewMyJobPosts.tr,
@@ -225,21 +217,12 @@ class RecruitmentRequestController extends GetxController {
         // the user on this form — send them to My Job Posts where a
         // "Pay to Post" banner lets them retry (see
         // MyRecruitmentRequestDetailsController).
-        Get.snackbar(
-          TKeys.error.tr,
-          TKeys.recruitmentPaymentFailedMsg.tr,
-          snackPosition: SnackPosition.BOTTOM,
-          duration: const Duration(seconds: 4),
-        );
+        AppServices.showError(TKeys.recruitmentPaymentFailedMsg.tr, title: TKeys.error.tr);
         Get.until((r) => r.settings.name == AppRoutes.main);
         Get.toNamed(AppRoutes.myRecruitmentRequests);
       }
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoading.value = false;
     }

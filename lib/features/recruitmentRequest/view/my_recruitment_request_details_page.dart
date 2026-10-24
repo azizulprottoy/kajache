@@ -3,6 +3,7 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:get/get.dart';
 
 import '../../../app/theme/context_extension.dart';
+import '../../../core/utils/app_services.dart';
 import '../../../core/utils/media_url_helper.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/utils/translation_keys.dart';
@@ -69,10 +70,9 @@ class MyRecruitmentRequestDetailsPage extends GetView<MyRecruitmentRequestDetail
                                 if (!confirmed) return;
                                 final success = await controller.endEngagement();
                                 if (!success) return;
-                                Get.snackbar(
-                                  TKeys.success.tr,
+                                AppServices.showSuccess(
                                   TKeys.engagementEnded.tr,
-                                  snackPosition: SnackPosition.BOTTOM,
+                                  title: TKeys.success.tr,
                                 );
                               },
                         icon: controller.isEnding.value
@@ -108,10 +108,9 @@ class MyRecruitmentRequestDetailsPage extends GetView<MyRecruitmentRequestDetail
                                 final success =
                                     await controller.cancelRequest(reason: reason);
                                 if (!success) return;
-                                Get.snackbar(
-                                  TKeys.success.tr,
+                                AppServices.showSuccess(
                                   TKeys.jobPostCancelled.tr,
-                                  snackPosition: SnackPosition.BOTTOM,
+                                  title: TKeys.success.tr,
                                 );
                               },
                         icon: controller.isCancelling.value
@@ -544,11 +543,7 @@ class _PayToPostSheetState extends State<_PayToPostSheet> {
     if (!success || !mounted) return;
 
     Navigator.of(context).pop();
-    Get.snackbar(
-      TKeys.success.tr,
-      TKeys.recruitmentPostedMsg.tr,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    AppServices.showSuccess(TKeys.recruitmentPostedMsg.tr, title: TKeys.success.tr);
   }
 
   @override
@@ -968,10 +963,9 @@ class _ApplicantProfileSheet extends StatelessWidget {
 
                           if (Get.isBottomSheetOpen ?? false) Get.back();
 
-                          Get.snackbar(
-                            TKeys.hiredSuccessfully.tr,
+                          AppServices.showSuccess(
                             TKeys.hiredSuccessfullyMsg.tr,
-                            snackPosition: SnackPosition.BOTTOM,
+                            title: TKeys.hiredSuccessfully.tr,
                           );
                         },
                   icon: controller.isSelectingBid.value

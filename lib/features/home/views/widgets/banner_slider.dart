@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../models/banner_response_model.dart';
+import '../../../../core/utils/responsive.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
 
 class BannerSlider extends StatelessWidget {
@@ -22,17 +23,28 @@ class BannerSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
+    // Height scales with width via an aspect ratio instead of a flat
+    // pixel height, so wider (tablet/desktop) screens don't force
+    // BoxFit.cover to crop more and more of the banner image.
+    final bannerAspectRatio = Responsive.responsiveValue<double>(
+      context,
+      mobile: 328 / 180,
+      tablet: 2.4,
+      desktop: 3.0,
+    );
+
     if (banners.isEmpty) {
       final isDark = Theme.of(context).brightness == Brightness.dark;
       return Shimmer.fromColors(
         baseColor: isDark ? Colors.grey.shade700 : Colors.grey.shade300,
         highlightColor: isDark ? Colors.grey.shade600 : Colors.grey.shade100,
-        child: Container(
-          height: 180,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+        child: AspectRatio(
+          aspectRatio: bannerAspectRatio,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
         ),
       );
@@ -40,8 +52,8 @@ class BannerSlider extends StatelessWidget {
 
     return Column(
       children: [
-        SizedBox(
-          height: 180,
+        AspectRatio(
+          aspectRatio: bannerAspectRatio,
           child: PageView.builder(
             controller: pageController,
             itemCount: banners.length,
@@ -57,7 +69,7 @@ class BannerSlider extends StatelessWidget {
                   image: banner.imageUrl.isNotEmpty
                       ? DecorationImage(
                     image: appNetworkImageProvider(banner.imageUrl, width: 1080),
-                    fit: BoxFit.cover,
+                    fit: BoxFit.contain,
                     onError: (_, __) {},
                     // colorFilter: ColorFilter.mode(
                     //   Colors.black.withOpacity(0.35),

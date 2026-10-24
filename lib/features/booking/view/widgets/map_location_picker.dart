@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:kaj_ache/core/utils/app_services.dart';
 import 'package:latlong2/latlong.dart';
 
 class PickedLocation {
@@ -62,10 +63,8 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(
-                'Location permission is off. Enable it in Settings or tap the map to set a location.'),
-          ));
+          AppServices.showWarning(
+              'Location permission is off. Enable it in Settings or tap the map to set a location.');
         }
         return;
       }
@@ -78,9 +77,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
       await _reverseGeocode(loc);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Could not get your location. Tap the map instead.'),
-        ));
+        AppServices.showWarning('Could not get your location. Tap the map instead.');
       }
     } finally {
       if (mounted) setState(() => _loading = false);

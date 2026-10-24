@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/responsive.dart';
 import 'shimmer_helpers.dart';
 
 class CategoryDetailsShimmer extends StatelessWidget {
@@ -6,13 +7,22 @@ class CategoryDetailsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bannerAspectRatio = Responsive.responsiveValue<double>(
+      context,
+      mobile: 16 / 9,
+      tablet: 21 / 9,
+      desktop: 21 / 8,
+    );
+    final bannerWidth = MediaQuery.sizeOf(context).width - 32;
+    final bannerHeight = bannerWidth / bannerAspectRatio;
+
     return buildShimmer(
       context,
       child: ListView(
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
-          const ShimmerBox(height: 190, radius: 16),
+          ShimmerBox(height: bannerHeight, radius: 16),
           const SizedBox(height: 20),
           const ShimmerBox(height: 26, radius: 6),
           const SizedBox(height: 8),

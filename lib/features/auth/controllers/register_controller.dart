@@ -1,6 +1,7 @@
 import 'package:kaj_ache/core/error/api_error.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../app/routes/app_routes.dart';
 import '../models/register_request_model.dart';
 import '../repository/auth_repository.dart';
@@ -59,27 +60,15 @@ class RegisterController extends GetxController {
         .register(request)
         .then((response) {
       if (response.success) {
-        Get.snackbar(
-          'Success',
-          response.message,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppServices.showSuccess(response.message);
 
         backToLogin();
       } else {
-        Get.snackbar(
-          'Register Failed',
-          response.message,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppServices.showError(response.message, title: 'Register Failed');
       }
     })
         .catchError((error) {
-      Get.snackbar(
-        'Error',
-        apiErrorMessage(error),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(error));
     })
         .whenComplete(() {
       isLoading.value = false;

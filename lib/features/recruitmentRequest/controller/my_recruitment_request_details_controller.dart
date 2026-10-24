@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/storage/local_storage_service.dart';
+import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../payments/models/payment_method_model.dart';
 import '../../payments/repository/payment_repository.dart';
@@ -78,11 +79,7 @@ class MyRecruitmentRequestDetailsController extends GetxController {
 
     if (requestId.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        Get.snackbar(
-          TKeys.error.tr,
-          TKeys.jobIdMissing.tr,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppServices.showError(TKeys.jobIdMissing.tr, title: TKeys.error.tr);
       });
       return;
     }
@@ -112,11 +109,7 @@ class MyRecruitmentRequestDetailsController extends GetxController {
       request.value = result;
       _checkReviewed();
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoading.value = false;
     }
@@ -142,11 +135,7 @@ class MyRecruitmentRequestDetailsController extends GetxController {
       return true;
     } catch (e) {
       if (e is DioException && e.response?.statusCode == 409) hasReviewed.value = true;
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSubmittingReview.value = false;
@@ -161,11 +150,7 @@ class MyRecruitmentRequestDetailsController extends GetxController {
       await repository.submitComplaint(requestId, title: title, reason: reason);
       return true;
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSubmittingComplaint.value = false;
@@ -181,11 +166,7 @@ class MyRecruitmentRequestDetailsController extends GetxController {
   /// `pending_payment`.
   Future<bool> payToPost({required String transactionId}) async {
     if (!isPaymentDue) {
-      Get.snackbar(
-        TKeys.error.tr,
-        TKeys.paymentNotDue.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(TKeys.paymentNotDue.tr, title: TKeys.error.tr);
       return false;
     }
 
@@ -203,11 +184,7 @@ class MyRecruitmentRequestDetailsController extends GetxController {
     } catch (e) {
       // Someone else changed the job first (409): show its current state
       if (e is DioException && e.response?.statusCode == 409) fetchRequest();
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSubmittingPayment.value = false;
@@ -228,11 +205,7 @@ class MyRecruitmentRequestDetailsController extends GetxController {
     } catch (e) {
       // Someone else changed the job first (409): show its current state
       if (e is DioException && e.response?.statusCode == 409) fetchRequest();
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSelectingBid.value = false;
@@ -251,11 +224,7 @@ class MyRecruitmentRequestDetailsController extends GetxController {
     } catch (e) {
       // Someone else changed the job first (409): show its current state
       if (e is DioException && e.response?.statusCode == 409) fetchRequest();
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isEnding.value = false;
@@ -274,11 +243,7 @@ class MyRecruitmentRequestDetailsController extends GetxController {
     } catch (e) {
       // Someone else changed the job first (409): show its current state
       if (e is DioException && e.response?.statusCode == 409) fetchRequest();
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isCancelling.value = false;

@@ -1,4 +1,5 @@
 import 'package:kaj_ache/core/error/api_error.dart';
+import 'package:kaj_ache/core/utils/app_services.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -64,11 +65,7 @@ class SupportChatController extends GetxController {
     } catch (e) {
       // Put the text back so a failed send doesn't lose the message
       if (messageController.text.isEmpty) messageController.text = text;
-      Get.snackbar(
-        'Error',
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e));
     } finally {
       isSending.value = false;
     }

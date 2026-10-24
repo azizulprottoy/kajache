@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:kaj_ache/core/error/api_error.dart';
 import 'package:get/get.dart';
 
+import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../model/instant_service_model.dart';
 import '../repository/instant_service_repository.dart';
@@ -63,11 +64,7 @@ class AvailableInstantServicesController extends GetxController {
       instantServices.assignAll(results[0]);
       myJobs.assignAll(results[1]);
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoading.value = false;
     }
@@ -80,11 +77,7 @@ class AvailableInstantServicesController extends GetxController {
       isLoadingDetails.value = true;
       selectedItem.value = await repository.getInstantService(id);
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoadingDetails.value = false;
     }
@@ -121,11 +114,7 @@ class AvailableInstantServicesController extends GetxController {
       await fetchAvailableInstantServices();
       return true;
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isBidLoading.value = false;
@@ -145,11 +134,7 @@ class AvailableInstantServicesController extends GetxController {
       );
       return true;
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSubmittingComplaint.value = false;
@@ -172,11 +157,7 @@ class AvailableInstantServicesController extends GetxController {
     } catch (e) {
       // The job changed first (e.g. cancelled): show its current state
       if (e is DioException && e.response?.statusCode == 409) openInstantService(current.id);
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isAccepting.value = false;

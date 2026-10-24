@@ -1,6 +1,7 @@
 import 'package:kaj_ache/core/error/api_error.dart';
 import 'package:get/get.dart';
 
+import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../model/recruitment_request_model.dart';
 import '../repository/recruitment_request_repository.dart';
@@ -24,11 +25,7 @@ class MyApplicationsController extends GetxController {
       isLoading.value = true;
       applications.assignAll(await repository.getMyApplications());
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoading.value = false;
     }

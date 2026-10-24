@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../category_details/arguments/category_details_arguments.dart';
 import '../../service_details/arguments/service_details_arguments.dart';
@@ -69,11 +70,7 @@ class HomeController extends GetxController {
     isLoading.value = false;
     final error = firstError;
     if (error != null) {
-      Get.snackbar(
-        'error'.tr,
-        apiErrorMessage(error),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(error), title: 'error'.tr);
     }
   }
 

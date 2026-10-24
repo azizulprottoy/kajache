@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:get/get.dart';
 
+import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../core/utils/media_url_helper.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/utils/translation_keys.dart';
@@ -107,11 +108,7 @@ class MyInstantServiceDetailsPage extends GetView<MyInstantServiceDetailsControl
                               final success = await controller.completeInstantService();
                               if (!success) return;
 
-                              Get.snackbar(
-                                TKeys.taskCompleted.tr,
-                                TKeys.taskCompletedMsg.tr,
-                                snackPosition: SnackPosition.BOTTOM,
-                              );
+                              AppServices.showSuccess(TKeys.taskCompletedMsg.tr, title: TKeys.taskCompleted.tr);
                             },
                       icon: controller.isCompletingTask.value
                           ? const SizedBox(
@@ -322,11 +319,7 @@ class _InstantServicePaymentSheetState extends State<_InstantServicePaymentSheet
     if (!success || !mounted) return;
 
     Navigator.of(context).pop();
-    Get.snackbar(
-      TKeys.success.tr,
-      TKeys.instantPaymentConfirmedMsg.tr,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    AppServices.showSuccess(TKeys.instantPaymentConfirmedMsg.tr, title: TKeys.success.tr);
   }
 
   @override
@@ -723,11 +716,7 @@ class _BidderProfileSheet extends StatelessWidget {
 
                           if (Get.isBottomSheetOpen ?? false) Get.back();
 
-                          Get.snackbar(
-                            TKeys.success.tr,
-                            TKeys.bidderSelectedPayMsg.tr,
-                            snackPosition: SnackPosition.BOTTOM,
-                          );
+                          AppServices.showSuccess(TKeys.bidderSelectedPayMsg.tr, title: TKeys.success.tr);
 
                           Get.bottomSheet(
                             _InstantServicePaymentSheet(controller: controller),

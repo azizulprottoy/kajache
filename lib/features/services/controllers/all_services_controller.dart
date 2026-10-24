@@ -1,4 +1,5 @@
 import 'package:kaj_ache/core/error/api_error.dart';
+import 'package:kaj_ache/core/utils/app_services.dart';
 import 'package:get/get.dart';
 
 import '../../home/models/category_response_model.dart';
@@ -56,11 +57,7 @@ class AllServicesController extends GetxController {
       // Chips are optional: without categories the page still lists services
       _repository.getCategories().then(categories.assignAll).catchError((_) {}),
     ]).catchError((error) {
-      Get.snackbar(
-        'error'.tr,
-        apiErrorMessage(error),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(error), title: 'error'.tr);
       return <void>[];
     }).whenComplete(() {
       isLoading.value = false;

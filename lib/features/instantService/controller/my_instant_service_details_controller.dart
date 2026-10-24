@@ -3,6 +3,7 @@ import 'package:kaj_ache/core/error/api_error.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../core/storage/local_storage_service.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../payments/models/payment_method_model.dart';
@@ -80,11 +81,7 @@ class MyInstantServiceDetailsController extends GetxController {
 
     if (instantServiceId.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        Get.snackbar(
-          TKeys.error.tr,
-          TKeys.jobIdMissing.tr,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppServices.showError(TKeys.jobIdMissing.tr, title: TKeys.error.tr);
       });
       return;
     }
@@ -114,11 +111,7 @@ class MyInstantServiceDetailsController extends GetxController {
       instantService.value = result;
       _checkReviewed();
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoading.value = false;
     }
@@ -148,11 +141,7 @@ class MyInstantServiceDetailsController extends GetxController {
       return true;
     } catch (e) {
       if (e is DioException && e.response?.statusCode == 409) hasReviewed.value = true;
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSubmittingReview.value = false;
@@ -171,11 +160,7 @@ class MyInstantServiceDetailsController extends GetxController {
       );
       return true;
     } catch (e) {
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSubmittingComplaint.value = false;
@@ -192,11 +177,7 @@ class MyInstantServiceDetailsController extends GetxController {
 
   Future<bool> selectBid(InstantServiceBidModel bid) async {
     if (instantServiceId.isEmpty || bid.id.isEmpty) {
-      Get.snackbar(
-        TKeys.error.tr,
-        TKeys.jobIdMissing.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(TKeys.jobIdMissing.tr, title: TKeys.error.tr);
       return false;
     }
 
@@ -213,11 +194,7 @@ class MyInstantServiceDetailsController extends GetxController {
     } catch (e) {
       // Someone else changed the job first (409): show its current state
       if (e is DioException && e.response?.statusCode == 409) fetchInstantService();
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSelectingBid.value = false;
@@ -228,20 +205,12 @@ class MyInstantServiceDetailsController extends GetxController {
     required String transactionId,
   }) async {
     if (!isPaymentDue) {
-      Get.snackbar(
-        TKeys.error.tr,
-        TKeys.paymentNotDue.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(TKeys.paymentNotDue.tr, title: TKeys.error.tr);
       return false;
     }
 
     if (transactionId.trim().isEmpty) {
-      Get.snackbar(
-        TKeys.error.tr,
-        TKeys.transactionIdRequired.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(TKeys.transactionIdRequired.tr, title: TKeys.error.tr);
       return false;
     }
 
@@ -259,11 +228,7 @@ class MyInstantServiceDetailsController extends GetxController {
     } catch (e) {
       // Someone else changed the job first (409): show its current state
       if (e is DioException && e.response?.statusCode == 409) fetchInstantService();
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isSubmittingPayment.value = false;
@@ -272,11 +237,7 @@ class MyInstantServiceDetailsController extends GetxController {
 
   Future<bool> completeInstantService() async {
     if (instantService.value?.status.trim().toLowerCase() != 'in_progress') {
-      Get.snackbar(
-        TKeys.error.tr,
-        TKeys.onlyInProgressCanComplete.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(TKeys.onlyInProgressCanComplete.tr, title: TKeys.error.tr);
       return false;
     }
 
@@ -290,11 +251,7 @@ class MyInstantServiceDetailsController extends GetxController {
     } catch (e) {
       // Someone else changed the job first (409): show its current state
       if (e is DioException && e.response?.statusCode == 409) fetchInstantService();
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isCompletingTask.value = false;
@@ -308,20 +265,12 @@ class MyInstantServiceDetailsController extends GetxController {
       isCancelling.value = true;
       await repository.cancelInstantService(instantServiceId, reason: reason);
       await fetchInstantService();
-      Get.snackbar(
-        TKeys.success.tr,
-        TKeys.instantServiceCancelled.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showSuccess(TKeys.instantServiceCancelled.tr, title: TKeys.success.tr);
       return true;
     } catch (e) {
       // Someone else changed the job first (409): show its current state
       if (e is DioException && e.response?.statusCode == 409) fetchInstantService();
-      Get.snackbar(
-        TKeys.error.tr,
-        apiErrorMessage(e),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
       return false;
     } finally {
       isCancelling.value = false;

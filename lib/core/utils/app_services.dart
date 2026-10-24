@@ -10,64 +10,39 @@ import '../storage/secure_storage_service.dart';
 import '../../app/routes/app_routes.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
+import '../../shared/widgets/app_dialog.dart';
 
 class AppServices {
   AppServices._();
 
-  // ── Snackbars ───────────────────────────────────────────────────────────────
+  // ── Messages ────────────────────────────────────────────────────────────────
+  // All four route through the same AppDialog so success/error/warning/info
+  // look like one style app-wide instead of several different popups.
   static void showSuccess(String message, {String title = 'Success'}) {
-    Get.snackbar(
-      title,
-      message,
-      backgroundColor: AppColors.success.withOpacity(0.9),
-      colorText: AppColors.white,
-      icon: const Icon(Icons.check_circle, color: AppColors.white),
-      snackPosition: SnackPosition.TOP,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 10,
-      duration: const Duration(seconds: 3),
-    );
+    _showMessage(AppDialogType.success, title, message);
   }
 
   static void showError(String message, {String title = 'Error'}) {
-    Get.snackbar(
-      title,
-      message,
-      backgroundColor: AppColors.error.withOpacity(0.9),
-      colorText: AppColors.white,
-      icon: const Icon(Icons.error_outline, color: AppColors.white),
-      snackPosition: SnackPosition.TOP,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 10,
-      duration: const Duration(seconds: 4),
-    );
+    _showMessage(AppDialogType.error, title, message);
   }
 
   static void showWarning(String message, {String title = 'Warning'}) {
-    Get.snackbar(
-      title,
-      message,
-      backgroundColor: AppColors.warning.withOpacity(0.9),
-      colorText: AppColors.white,
-      icon: const Icon(Icons.warning_amber, color: AppColors.white),
-      snackPosition: SnackPosition.TOP,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 10,
-      duration: const Duration(seconds: 3),
-    );
+    _showMessage(AppDialogType.warning, title, message);
   }
 
   static void showInfo(String message, {String title = 'Info'}) {
-    Get.snackbar(
-      title,
-      message,
-      backgroundColor: AppColors.info.withOpacity(0.9),
-      colorText: AppColors.white,
-      icon: const Icon(Icons.info_outline, color: AppColors.white),
-      snackPosition: SnackPosition.TOP,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 10,
-      duration: const Duration(seconds: 3),
+    _showMessage(AppDialogType.info, title, message);
+  }
+
+  static void _showMessage(AppDialogType type, String title, String message) {
+    Get.dialog(
+      AppDialog(
+        type: type,
+        title: title,
+        message: message,
+        yesText: 'OK',
+        onYes: () => Get.back(),
+      ),
     );
   }
 
@@ -128,21 +103,19 @@ class AppServices {
     required String message,
     String confirmText = 'Yes',
     String cancelText = 'Cancel',
+    bool destructive = false,
+    AppDialogType type = AppDialogType.warning,
   }) {
     return Get.dialog<bool>(
-      AlertDialog(
-        title: Text(title, style: AppTextStyles.heading3),
-        content: Text(message, style: AppTextStyles.bodyMedium),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: Text(cancelText, style: const TextStyle(color: AppColors.textSecondary)),
-          ),
-          ElevatedButton(
-            onPressed: () => Get.back(result: true),
-            child: Text(confirmText),
-          ),
-        ],
+      AppDialog(
+        type: type,
+        title: title,
+        message: message,
+        yesText: confirmText,
+        noText: cancelText,
+        destructive: destructive,
+        onYes: () => Get.back(result: true),
+        onNo: () => Get.back(result: false),
       ),
     );
   }
