@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:kaj_ache/features/home/views/widgets/banner_slider.dart';
 import 'package:kaj_ache/features/home/views/widgets/category_grid.dart';
+import 'package:kaj_ache/features/home/views/widgets/vehicle_strip.dart';
 
 import '../../../app/routes/app_routes.dart';
+import '../../../core/auth/auth_session.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/common_app_bar.dart';
 import '../../advertisements/widget/ad_banner.dart';
@@ -27,6 +29,7 @@ class HomePage extends GetView<HomeController> {
       appBar: CommonAppBar(
         title: 'app_name',
         showLanguageToggle: true,
+        showLoginButton: true,
       ),
         body: RefreshIndicator(
           onRefresh: controller.fetchHomeData,
@@ -98,8 +101,16 @@ class HomePage extends GetView<HomeController> {
                     onCategoryTap: controller.onCategoryTap,
                   ),
 
+                  // ── Vehicle rental (van, truck, ambulance) ──────────────
+                  VehicleStrip(
+                    services: controller.vehicleServices.toList(),
+                    onServiceTap: controller.onServiceTap,
+                  ),
 
 
+
+                  // The customer's own posts; guests have none
+                  if (AuthSession.signedIn.value) ...[
                   // ── Instant Service Requests ────────────────────────────
                   _HomeSection(
                     title: TKeys.myInstantRequests.tr,
@@ -166,6 +177,7 @@ class HomePage extends GetView<HomeController> {
                       ),
                     );
                   }),
+                  ],
                   const SizedBox(height: 8),
                   AdBanner(position: 'home_middle',padding: EdgeInsets.symmetric(vertical: 5),),
 

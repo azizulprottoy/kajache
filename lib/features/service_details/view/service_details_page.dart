@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/context_extension.dart';
 import 'package:get/get.dart';
 import '../../../app/routes/app_routes.dart';
+import '../../../core/auth/auth_session.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../core/utils/media_url_helper.dart';
 import '../../../shared/widgets/common_app_bar.dart';
@@ -96,11 +97,15 @@ class ServiceDetailsPage extends GetView<ServiceDetailsController> {
                                 isFullWidth: true,
                                 onPressed: service == null
                                     ? null
-                                    : () => Get.toNamed(
+                                    : () {
+                                        // Guests can view details; booking needs an account
+                                        if (!AuthSession.requireLogin()) return;
+                                        Get.toNamed(
                                           AppRoutes.bookingPage,
                                           arguments: ServiceBookingArgument(
                                               serviceDetails: service),
-                                        ),
+                                        );
+                                      },
                               ),
                             ),
                           ],
@@ -1268,6 +1273,9 @@ class _CommentsSection extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: controller.commentInputController,
+                  // Guests see comments; tapping the box asks them to log in
+                  readOnly: AuthSession.isGuest,
+                  onTap: AuthSession.isGuest ? AuthSession.requireLogin : null,
                   maxLines: null,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => controller.submitComment(),

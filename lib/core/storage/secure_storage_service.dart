@@ -1,6 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
+import '../auth/auth_session.dart';
 import '../network/api_client.dart';
 
 class SecureStorageService extends GetxService {
@@ -23,6 +24,7 @@ class SecureStorageService extends GetxService {
   Future<void> saveToken(String token) async {
     await _storage.write(key: _keyToken, value: token);
     ApiClient.clearCachedToken();
+    AuthSession.signedIn.value = token.isNotEmpty;
   }
 
   Future<String?> getToken() async =>
@@ -31,6 +33,7 @@ class SecureStorageService extends GetxService {
   Future<void> deleteToken() async {
     await _storage.delete(key: _keyToken);
     ApiClient.clearCachedToken();
+    AuthSession.signedIn.value = false;
   }
 
   Future<void> saveRefreshToken(String token) async =>
@@ -70,5 +73,6 @@ class SecureStorageService extends GetxService {
   Future<void> clearAll() async {
     await _storage.deleteAll();
     ApiClient.clearCachedToken();
+    AuthSession.signedIn.value = false;
   }
 }

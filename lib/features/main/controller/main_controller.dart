@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../../../core/auth/auth_session.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/local_storage_service.dart';
 import '../../auth/controllers/login_controller.dart';
@@ -16,6 +17,11 @@ class MainController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+
+    if (AuthSession.isGuest) {
+      userType.value = UserType.buyer;
+      return;
+    }
 
     final arg = Get.arguments;
     if (arg is UserType) {
@@ -48,7 +54,11 @@ class MainController extends GetxController {
     } catch (_) {}
   }
 
+  static const _menuTabIndex = 2;
+
   void changeNavIndex(int index) {
+    // The menu is all account pages (profile, bookings, ...)
+    if (index == _menuTabIndex && !AuthSession.requireLogin()) return;
     currentIndex.value = index;
   }
 }

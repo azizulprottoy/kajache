@@ -560,4 +560,15 @@ class TKeys {
   static const techniciansCannotPost       = 'technicians_cannot_post';
   static const noPortfolioYet              = 'no_portfolio_yet';
   static const portfolioLoadFailed         = 'portfolio_load_failed';
+
+  // Home: vehicle rental strip
+  static const vehiclesBadge               = 'vehicles_badge';
+  static const vehiclesTitle               = 'vehicles_title';
+  static const vehiclesSubtitle            = 'vehicles_subtitle';
+  static const vehiclesFrom                = 'vehicles_from';
+  static const vehiclesBook                = 'vehicles_book';
+  static const vehiclesAvailable24         = 'vehicles_available_24';
+  static const vehiclesCallNow             = 'vehicles_call_now';
+  static const vehiclesEmergencyNote       = 'vehicles_emergency_note';
+  static const browseWithoutLogin          = 'browse_without_login';
 }

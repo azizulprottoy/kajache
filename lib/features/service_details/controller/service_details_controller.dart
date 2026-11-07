@@ -11,6 +11,7 @@ import '../model/comment_model.dart';
 import '../../../core/storage/local_storage_service.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../repository/service_details_repository.dart';
+import '../../../core/auth/auth_session.dart';
 
 class ServiceDetailsController extends GetxController {
   final ServiceDetailsRepository _repository =
@@ -211,6 +212,7 @@ class ServiceDetailsController extends GetxController {
   }
 
   Future<void> submitComment({String? userName, String? userPropic}) async {
+    if (!AuthSession.requireLogin()) return;
     final text = commentInputController.text.trim();
     final serviceId = service.value?.id;
 
@@ -244,6 +246,7 @@ class ServiceDetailsController extends GetxController {
 
   /// Open/close the reply text field for a given comment.
   void toggleReplyField(String commentId) {
+    if (!AuthSession.requireLogin()) return;
     if (openReplyId.value == commentId) {
       openReplyId.value = null;
     } else {

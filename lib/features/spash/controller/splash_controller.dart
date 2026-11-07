@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../../app/routes/app_routes.dart';
+import '../../../core/auth/auth_session.dart';
 import '../../../core/notifications/push_notification_service.dart';
 import '../../../core/storage/local_storage_service.dart';
 import '../../../core/storage/secure_storage_service.dart';
@@ -19,13 +20,16 @@ class SplashController extends GetxController {
       token = null;
     }
     if (token != null && token.isNotEmpty) {
+      AuthSession.signedIn.value = true;
       final userType = _localStorage.read<String>('user_type');
       Get.offAllNamed(AppRoutes.main, arguments: userType != null
           ? (userType == 'serviceProvider' ? UserType.serviceProvider : UserType.buyer)
           : UserType.buyer);
       PushNotificationService.to.onSignedIn();
     } else {
-      Get.offAllNamed(AppRoutes.login);
+      // Guests browse the customer home; login is in the app bar
+      AuthSession.signedIn.value = false;
+      Get.offAllNamed(AppRoutes.main, arguments: UserType.buyer);
     }
   }
 }

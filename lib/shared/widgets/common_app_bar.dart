@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/controller/local_controller.dart';
+import '../../../core/auth/auth_session.dart';
+import '../../../core/utils/translation_keys.dart';
 
 class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -8,6 +10,8 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget>? actions;
   final bool showLanguageToggle;
   final bool showBack;
+  /// Shows a Login button in place of the bell while browsing as a guest.
+  final bool showLoginButton;
 
   const CommonAppBar({
     super.key,
@@ -16,6 +20,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.showLanguageToggle = true,
     this.showBack = false,
+    this.showLoginButton = false,
   });
 
   @override
@@ -93,11 +98,25 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
           }),
 
 
-          IconButton(
-            onPressed: () {},
-            icon: Icon(Icons.notifications_outlined,
-                color: Theme.of(context).colorScheme.onSurface),
-          ),
+        // Obx only when the login button is enabled: an Obx that reads no
+        // observable throws GetX's "improper use" error.
+        if (showLoginButton)
+          Obx(() => AuthSession.isGuest
+              ? Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: FilledButton(
+                    onPressed: AuthSession.requireLogin,
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      minimumSize: const Size(0, 36),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    child: Text(TKeys.login.tr),
+                  ),
+                )
+              : _bellButton(colorScheme))
+        else
+          _bellButton(colorScheme),
 
 
         const SizedBox(width: 4),
@@ -105,6 +124,11 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 }
+
+Widget _bellButton(ColorScheme colorScheme) => IconButton(
+      onPressed: () {},
+      icon: Icon(Icons.notifications_outlined, color: colorScheme.onSurface),
+    );
 
 class _LangOption extends StatelessWidget {
   final String label;

@@ -558,4 +558,14 @@ const Map<String, String> enUS = {
   TKeys.techniciansCannotPost:      'Technicians cannot post instant services.',
   TKeys.noPortfolioYet:             'No portfolio yet',
   TKeys.portfolioLoadFailed:        'Could not load portfolio.',
+
+  TKeys.vehiclesBadge:              'Vehicle rental',
+  TKeys.vehiclesTitle:              'Book a Van, Truck or Ambulance',
+  TKeys.vehiclesSubtitle:           'Small loads by rickshaw van, house shifting by truck, or patient transfer by ambulance.',
+  TKeys.vehiclesFrom:               'From',
+  TKeys.vehiclesBook:               'Book now',
+  TKeys.vehiclesAvailable24:        '24/7',
+  TKeys.vehiclesCallNow:            'Call us now',
+  TKeys.vehiclesEmergencyNote:      'Medical emergency? Call 999, the national emergency service.',
+  TKeys.browseWithoutLogin:         'Browse without logging in',
 };

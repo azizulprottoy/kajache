@@ -560,4 +560,14 @@ const Map<String, String> bnBD = {
   TKeys.techniciansCannotPost:      'টেকনিশিয়ানরা ইনস্ট্যান্ট সার্ভিস পোস্ট করতে পারবেন না।',
   TKeys.noPortfolioYet:             'এখনো কোনো পোর্টফোলিও নেই',
   TKeys.portfolioLoadFailed:        'পোর্টফোলিও লোড করা যায়নি।',
+
+  TKeys.vehiclesBadge:              'গাড়ি ভাড়া',
+  TKeys.vehiclesTitle:              'ভ্যান, ট্রাক বা অ্যাম্বুলেন্স বুক করুন',
+  TKeys.vehiclesSubtitle:           'রিকশা ভ্যানে ছোট মালামাল, ট্রাকে বাসা বদল, বা অ্যাম্বুলেন্সে রোগী স্থানান্তর।',
+  TKeys.vehiclesFrom:               'শুরু',
+  TKeys.vehiclesBook:               'বুক করুন',
+  TKeys.vehiclesAvailable24:        '২৪/৭',
+  TKeys.vehiclesCallNow:            'এখনই কল করুন',
+  TKeys.vehiclesEmergencyNote:      'জরুরি চিকিৎসা প্রয়োজন? জাতীয় জরুরি সেবা ৯৯৯-এ কল করুন।',
+  TKeys.browseWithoutLogin:         'লগইন ছাড়াই দেখুন',
 };

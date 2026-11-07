@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:kaj_ache/core/utils/translation_keys.dart';
 import '../controllers/login_controller.dart';
+import '../controllers/register_controller.dart';
 import '../../../app/routes/app_routes.dart';
 
 class LoginPage extends StatefulWidget {
@@ -22,8 +23,19 @@ class _LoginPageState extends State<LoginPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    // Opened from the guest app bar: offer a way back. Opened after logout
+    // (nothing behind it): offer to browse as a guest instead.
+    final canPop = Navigator.canPop(context);
+
     return Scaffold(
       backgroundColor: colorScheme.surface,
+      appBar: canPop
+          ? AppBar(
+              backgroundColor: colorScheme.surface,
+              elevation: 0,
+              leading: CloseButton(color: colorScheme.onSurface),
+            )
+          : null,
 
       body: SafeArea(
         child: SingleChildScrollView(
@@ -31,7 +43,7 @@ class _LoginPageState extends State<LoginPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 150),
+              SizedBox(height: canPop ? 60 : 150),
               Image.asset(
                 'assets/images/logo.png',
                 height: 100,
@@ -204,6 +216,15 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ],
               ),
+              if (!canPop)
+                TextButton(
+                  onPressed: () => Get.offAllNamed(AppRoutes.main, arguments: UserType.buyer),
+                  child: Text(
+                    TKeys.browseWithoutLogin.tr,
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  ),
+                ),
+              const SizedBox(height: 24),
             ],
           ),
         ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:kaj_ache/core/utils/app_services.dart';
+import '../../../core/auth/auth_session.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../category_details/arguments/category_details_arguments.dart';
 import '../../service_details/arguments/service_details_arguments.dart';
@@ -33,6 +34,7 @@ class HomeController extends GetxController {
   final RxList<AppBannerModel> banners = <AppBannerModel>[].obs;
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
   final RxList<ServiceModel> popularServices = <ServiceModel>[].obs;
+  final RxList<ServiceModel> vehicleServices = <ServiceModel>[].obs;
 
   late PageController bannerPageController;
   Timer? _bannerTimer;
@@ -47,7 +49,7 @@ class HomeController extends GetxController {
   Future<void> fetchHomeData() async {
     isLoading.value = true;
 
-    _fetchMyActiveLists();
+    if (AuthSession.signedIn.value) _fetchMyActiveLists();
 
     // Each section loads independently so one failing endpoint doesn't
     // hide the others; only the first error is shown.
@@ -65,6 +67,9 @@ class HomeController extends GetxController {
       guard(fetchCategories),
       guard(fetchPopularServices),
     ]);
+
+    // Needs the categories above; failures just hide the strip.
+    unawaited(fetchVehicleServices().catchError((_) {}));
 
     if (isClosed) return;
     isLoading.value = false;
@@ -119,6 +124,35 @@ class HomeController extends GetxController {
     return _homeRepository.getServices(limit: homeServiceLimit).then((data) {
       popularServices.assignAll(data);
     });
+  }
+
+  // Vehicle rental strip (van, truck, ambulance), same as the website.
+  // Hidden until a category with this slug has active services.
+  static const vehicleCategorySlug = 'vehicle-rental';
+  static const _vehicleOrder = ['van', 'truck', 'ambulance'];
+
+  static int vehicleKindIndex(ServiceModel service) {
+    final slug = service.slug.toLowerCase();
+    final index = _vehicleOrder.indexWhere(slug.contains);
+    return index == -1 ? _vehicleOrder.length : index;
+  }
+
+  // Filters the full service list client-side instead of calling
+  // /service/category/:slug, which would log a category_viewed event on
+  // every home load.
+  Future<void> fetchVehicleServices() async {
+    final category = categories.firstWhereOrNull((c) => c.slug == vehicleCategorySlug);
+    if (category == null) {
+      vehicleServices.clear();
+      return;
+    }
+    final all = await _homeRepository.getServices();
+    if (isClosed) return;
+    final items = all
+        .where((s) => s.categoryId == category.id && s.slug.isNotEmpty)
+        .toList()
+      ..sort((a, b) => vehicleKindIndex(a).compareTo(vehicleKindIndex(b)));
+    vehicleServices.assignAll(items);
   }
 
   void onBannerPageChanged(int index) {
