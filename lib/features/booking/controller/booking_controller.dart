@@ -15,6 +15,8 @@ import '../arguments/service_booking_arguments.dart';
 import '../model/booking_request_model.dart';
 import '../repository/booking_repository.dart';
 import '../view/widgets/system_fee_payment_dialog.dart';
+import '../../payments/gateway/gateway_checkout.dart';
+import '../../payments/gateway/gateway_models.dart';
 
 class BookingController extends GetxController {
   final formKey = GlobalKey<FormState>();
@@ -226,6 +228,10 @@ class BookingController extends GetxController {
       if (payment == null) return;
     }
 
+    // Online (EPS/bKash): like the website, save the request as a draft
+    // first, then pay its system fee; the server publishes it once paid.
+    final onlineGateway = payment?.gateway;
+
     try {
       isLoading.value = true;
 
@@ -233,7 +239,7 @@ class BookingController extends GetxController {
       final request = BookingRequestModel(
         service: serviceId,
         title: titleController.text.trim(),
-        isDraft: asDraft,
+        isDraft: asDraft || onlineGateway != null,
         photos: photos.toList(),
         details: problemDetailsController.text.trim(),
         subServices: selectedSubServices.toList(),
@@ -247,8 +253,8 @@ class BookingController extends GetxController {
           date: dateController.text.trim(),
           time: selectedTime.value ?? '',
         ),
-        paymentMethod: payment?.paymentMethod,
-        transactionId: payment?.transactionId,
+        paymentMethod: onlineGateway != null ? null : payment?.paymentMethod,
+        transactionId: onlineGateway != null ? null : payment?.transactionId,
       );
 
       final createRes =
@@ -265,6 +271,29 @@ class BookingController extends GetxController {
         Get.toNamed(AppRoutes.myBookings);
         AppServices.showSuccess(TKeys.draftSaved.tr, title: TKeys.success.tr);
         return;
+      }
+
+      if (onlineGateway != null) {
+        final data = createRes['data'];
+        final bookingId =
+            (data is Map ? (data['_id'] ?? data['id']) : null)?.toString() ?? '';
+        if (bookingId.isEmpty) {
+          throw Exception('Failed to create booking');
+        }
+        final status = await GatewayCheckout.pay(
+          gateway: onlineGateway,
+          purpose: GatewayPurpose.systemFee,
+          refId: bookingId,
+          showOutcome: false,
+        );
+        if (status != GatewayPaymentStatus.success) {
+          // Not paid: the request stays a draft in My Bookings, where it can
+          // be published by paying again.
+          Get.until((r) => r.settings.name == AppRoutes.main);
+          Get.toNamed(AppRoutes.myBookings);
+          if (status != null) GatewayCheckout.showOutcome(status);
+          return;
+        }
       }
 
       /// 3. SHOW SUCCESS MODAL

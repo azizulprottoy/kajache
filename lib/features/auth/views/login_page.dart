@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:kaj_ache/core/utils/translation_keys.dart';
 import '../controllers/login_controller.dart';
 import '../controllers/register_controller.dart';
+import 'widgets/google_sign_in_button.dart';
 import '../../../app/routes/app_routes.dart';
 
 class LoginPage extends StatefulWidget {
@@ -192,6 +193,13 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
               ),
+
+              const SizedBox(height: 16),
+
+              // Existing Google users sign in with their own role; a new
+              // account made from here becomes a customer (same default as
+              // the web login). Technicians can pick their role on Register.
+              GoogleSignInButton(roleTitle: () => 'customer'),
 
               const SizedBox(height: 12),
 

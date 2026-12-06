@@ -7,6 +7,13 @@ class ApiEndpoints {
   static const String forgotPassword = '/auth/forgot-password';
   static const String verifyResetCode = '/auth/verify-reset-code';
   static const String resetPassword = '/auth/reset-password';
+  static const String googleAuthConfig = '/auth/google/config';
+  static const String googleAuth = '/auth/google';
+
+  // Payment gateways (EPS / bKash redirect checkout)
+  static const String gatewayAvailability = '/gateway/availability';
+  static String gatewayCreatePayment(String gateway) => '/$gateway/create-payment';
+  static String gatewayQueryPayment(String gateway) => '/$gateway/query-payment';
 
   // Users
   static const String users = '/users';

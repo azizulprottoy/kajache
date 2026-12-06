@@ -9,6 +9,9 @@ import '../../payments/repository/payment_repository.dart';
 import '../repository/my_booking_repository.dart';
 import '../../booking/repository/booking_repository.dart';
 import '../../booking/view/widgets/system_fee_payment_dialog.dart';
+import '../../payments/gateway/gateway_checkout.dart';
+import '../../payments/gateway/gateway_models.dart';
+import '../../payments/gateway/gateway_repository.dart';
 
 class MyBookingDetailsController extends GetxController {
   final MyBookingRepository repository = MyBookingRepository();
@@ -28,6 +31,11 @@ class MyBookingDetailsController extends GetxController {
   final selectedPaymentMethod = Rxn<PaymentMethodModel>();
   final paymentMethodsList = <PaymentMethodModel>[].obs;
   final isLoadingPaymentMethods = false.obs;
+
+  /// Online gateways (EPS / bKash). When one is selected it takes priority
+  /// over [selectedPaymentMethod]; picking a manual method clears it.
+  final availableGateways = <PaymentGateway>[].obs;
+  final selectedGateway = Rxn<PaymentGateway>();
 
   // ── Coupon ──────────────────────────────────────────────────────────────────
   final coupons = <CouponModel>[].obs;
@@ -114,7 +122,38 @@ class MyBookingDetailsController extends GetxController {
 
     fetchBooking();
     _fetchPaymentMethods();
+    _fetchGateways();
     _fetchCoupons();
+  }
+
+  Future<void> _fetchGateways() async {
+    final gateways = await GatewayRepository().availableGateways();
+    if (isClosed) return;
+    availableGateways.assignAll(gateways);
+    // Same default as the web checkout: EPS if available, else bKash.
+    if (gateways.isNotEmpty) selectedGateway.value = gateways.first;
+  }
+
+  /// Pays the booking fee + selected bid through [selectedGateway].
+  /// The coupon, if any, is re-validated by the server.
+  Future<bool> payBookingOnline() async {
+    final gateway = selectedGateway.value;
+    if (gateway == null || !isPaymentDue || isSubmittingPayment.value) {
+      return false;
+    }
+    isSubmittingPayment.value = true;
+    try {
+      final status = await GatewayCheckout.pay(
+        gateway: gateway,
+        purpose: GatewayPurpose.bookingFee,
+        refId: bookingId,
+        couponCode: appliedCoupon.value?.code,
+      );
+      await fetchBooking();
+      return status == GatewayPaymentStatus.success;
+    } finally {
+      if (!isClosed) isSubmittingPayment.value = false;
+    }
   }
 
   Future<void> _fetchCoupons() async {
@@ -223,6 +262,28 @@ class MyBookingDetailsController extends GetxController {
       SystemFeePaymentDialog(systemFee: current.systemFee.toDouble()),
     );
     if (payment == null) return;
+
+    final gateway = payment.gateway;
+    if (gateway != null) {
+      isPublishingDraft.value = true;
+      try {
+        final status = await GatewayCheckout.pay(
+          gateway: gateway,
+          purpose: GatewayPurpose.systemFee,
+          refId: bookingId,
+        );
+        await fetchBooking();
+        if (status == GatewayPaymentStatus.success) {
+          AppServices.showSuccess(
+            TKeys.bookingSubmittedMsg.tr,
+            title: TKeys.success.tr,
+          );
+        }
+      } finally {
+        isPublishingDraft.value = false;
+      }
+      return;
+    }
 
     try {
       isPublishingDraft.value = true;

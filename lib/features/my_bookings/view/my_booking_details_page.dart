@@ -13,6 +13,7 @@ import '../controller/my_booking_details_controller.dart';
 import '../../tracking/live_tracking_map.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
 import '../../../shared/widgets/technician_portfolio_section.dart';
+import '../../payments/gateway/gateway_option_tile.dart';
 
 class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
   const MyBookingDetailsPage({super.key});
@@ -1128,6 +1129,19 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
   }
 
   Future<void> _submit() async {
+    final controller = widget.controller;
+    if (!_isCash && controller.selectedGateway.value != null) {
+      // Online checkout runs on its own page; close this sheet first.
+      Navigator.of(context).pop();
+      final paid = await controller.payBookingOnline();
+      if (paid) {
+        AppServices.showSuccess(
+          'Payment confirmed. The technician can now start the job.',
+          title: TKeys.success.tr,
+        );
+      }
+      return;
+    }
     if (!_isCash && !_formKey.currentState!.validate()) return;
     if (_isCash) {
       widget.controller.selectedPaymentMethod.value =
@@ -1478,18 +1492,31 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       );
                     }
-                    if (controller.paymentMethodsList.isEmpty) {
+                    final gateways = controller.availableGateways;
+                    if (controller.paymentMethodsList.isEmpty &&
+                        gateways.isEmpty) {
                       return Text(TKeys.noData.tr);
                     }
+                    final selectedGateway = controller.selectedGateway.value;
                     return Column(
-                      children: controller.paymentMethodsList.map((m) {
-                        final isSelected =
+                      children: [
+                        for (final gateway in gateways)
+                          GatewayChoiceCard(
+                            gateway: gateway,
+                            selected: selectedGateway == gateway,
+                            onTap: () =>
+                                controller.selectedGateway.value = gateway,
+                          ),
+                        ...controller.paymentMethodsList.map((m) {
+                        final isSelected = selectedGateway == null &&
                             controller.selectedPaymentMethod.value?.id == m.id;
                         final plainDesc = (m.description.isNotEmpty ? m.description : m.account)
                             .replaceAll(RegExp(r'<[^>]*>'), '').trim();
                         return GestureDetector(
-                          onTap: () =>
-                              controller.selectedPaymentMethod.value = m,
+                          onTap: () {
+                            controller.selectedGateway.value = null;
+                            controller.selectedPaymentMethod.value = m;
+                          },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
                             margin: const EdgeInsets.only(bottom: 10),
@@ -1576,23 +1603,35 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
                             ]),
                           ),
                         );
-                      }).toList(),
+                      }),
+                      ],
                     );
                   }),
 
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _transactionIdController,
-                    decoration: InputDecoration(
-                      labelText: TKeys.transactionId.tr,
-                      hintText: TKeys.transactionIdHint.tr,
-                      prefixIcon: const Icon(Icons.receipt_long_outlined),
-                      border: const OutlineInputBorder(),
-                    ),
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? TKeys.transactionIdRequired.tr
-                        : null,
-                  ),
+                  Obx(() {
+                    final gateway = controller.selectedGateway.value;
+                    if (gateway != null) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: GatewayPayNote(gateway: gateway),
+                      );
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: TextFormField(
+                        controller: _transactionIdController,
+                        decoration: InputDecoration(
+                          labelText: TKeys.transactionId.tr,
+                          hintText: TKeys.transactionIdHint.tr,
+                          prefixIcon: const Icon(Icons.receipt_long_outlined),
+                          border: const OutlineInputBorder(),
+                        ),
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? TKeys.transactionIdRequired.tr
+                            : null,
+                      ),
+                    );
+                  }),
                   ], // end if (!_isCash)
 
                   const SizedBox(height: 18),

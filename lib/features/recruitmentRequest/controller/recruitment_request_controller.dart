@@ -10,6 +10,9 @@ import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/app_dialog.dart';
+import '../../payments/gateway/gateway_checkout.dart';
+import '../../payments/gateway/gateway_models.dart';
+import '../../payments/gateway/gateway_repository.dart';
 import '../../payments/models/payment_method_model.dart';
 import '../../payments/repository/payment_repository.dart';
 import '../repository/recruitment_request_repository.dart';
@@ -54,9 +57,22 @@ class RecruitmentRequestController extends GetxController {
   final paymentMethodsList = <PaymentMethodModel>[].obs;
   final isLoadingPaymentMethods = false.obs;
 
+  /// Online gateways (EPS / bKash). When one is selected it takes priority
+  /// over [selectedPaymentMethod] and no transaction ID is needed.
+  final availableGateways = <PaymentGateway>[].obs;
+  final selectedGateway = Rxn<PaymentGateway>();
+
+  Future<void> _fetchGateways() async {
+    final gateways = await GatewayRepository().availableGateways();
+    if (isClosed) return;
+    availableGateways.assignAll(gateways);
+    if (gateways.isNotEmpty) selectedGateway.value = gateways.first;
+  }
+
   @override
   void onInit() {
     super.onInit();
+    _fetchGateways();
     _fetchPaymentMethods();
   }
 
@@ -119,7 +135,7 @@ class RecruitmentRequestController extends GetxController {
       if (error != null) return error;
     }
 
-    if (currentStep.value == 2) {
+    if (currentStep.value == 2 && selectedGateway.value == null) {
       if (transactionIdController.text.trim().isEmpty) {
         return TKeys.transactionIdRequired.tr;
       }
@@ -157,7 +173,8 @@ class RecruitmentRequestController extends GetxController {
       AppServices.showWarning(detailsError, title: TKeys.validation.tr);
       return;
     }
-    if (transactionIdController.text.trim().isEmpty) {
+    final gateway = selectedGateway.value;
+    if (gateway == null && transactionIdController.text.trim().isEmpty) {
       AppServices.showWarning(TKeys.transactionIdRequired.tr, title: TKeys.validation.tr);
       return;
     }
@@ -188,11 +205,28 @@ class RecruitmentRequestController extends GetxController {
       /// key difference from Booking/Instant Service, where payment happens
       /// only after a bid is selected.
       try {
-        await repository.confirmPayment(
-          created.id,
-          paymentMethod: selectedPaymentMethod.value?.name,
-          transactionId: transactionIdController.text,
-        );
+        if (gateway != null) {
+          final status = await GatewayCheckout.pay(
+            gateway: gateway,
+            purpose: GatewayPurpose.recruitmentFee,
+            refId: created.id,
+            showOutcome: false,
+          );
+          if (status != GatewayPaymentStatus.success) {
+            // The post stays "pending payment"; My Job Posts lets the user
+            // pay again (same as when a manual payment is rejected).
+            Get.until((r) => r.settings.name == AppRoutes.main);
+            Get.toNamed(AppRoutes.myRecruitmentRequests);
+            if (status != null) GatewayCheckout.showOutcome(status);
+            return;
+          }
+        } else {
+          await repository.confirmPayment(
+            created.id,
+            paymentMethod: selectedPaymentMethod.value?.name,
+            transactionId: transactionIdController.text,
+          );
+        }
 
         await Get.dialog(
           AppDialog(

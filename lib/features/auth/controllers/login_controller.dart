@@ -8,15 +8,46 @@ import '../../../core/storage/local_storage_service.dart';
 import '../../../core/storage/secure_storage_service.dart';
 import '../../../core/utils/app_services.dart';
 import '../models/register_request_model.dart';
+import '../models/register_response_model.dart';
 import '../repository/auth_repository.dart';
 
 
 
 const rememberMeKey = 'remember_me';
 
+/// Stores the session from a successful login response (password or Google)
+/// and opens the main screen for the user's role.
+Future<void> completeSignIn(
+  LoginResponseModel response, {
+  required bool rememberMe,
+}) async {
+  final secureStorage = Get.find<SecureStorageService>();
+  final localStorage = Get.find<LocalStorageService>();
+
+  await secureStorage.saveToken(response.token);
+
+  final roleTitle = response.user.role?.title.isNotEmpty == true
+      ? response.user.role!.title
+      : response.user.roleModelName;
+
+  final userType = _mapRoleToUserType(roleTitle);
+
+  localStorage.write('user_id', response.user.id);
+  localStorage.write('user_email', response.user.email);
+  localStorage.write('username', response.user.username);
+  localStorage.write('role_title', roleTitle);
+  localStorage.write('user_type', userType.name);
+  // Without "remember me" the session ends on the next app launch
+  localStorage.write(rememberMeKey, rememberMe);
+
+  Get.offAllNamed(
+    AppRoutes.main,
+    arguments: userType,
+  );
+  PushNotificationService.to.onSignedIn();
+}
+
 class LoginController extends GetxController {
-  final _secureStorage = Get.find<SecureStorageService>();
-  final _localStorage = Get.find<LocalStorageService>();
   final _authRepository = Get.find<AuthRepository>();
 
   final RxBool isLoading = false.obs;
@@ -54,27 +85,7 @@ class LoginController extends GetxController {
         return;
       }
 
-      await _secureStorage.saveToken(response.token);
-
-      final roleTitle = response.user.role?.title.isNotEmpty == true
-          ? response.user.role!.title
-          : response.user.roleModelName;
-
-      final userType = _mapRoleToUserType(roleTitle);
-
-      _localStorage.write('user_id', response.user.id);
-      _localStorage.write('user_email', response.user.email);
-      _localStorage.write('username', response.user.username);
-      _localStorage.write('role_title', roleTitle);
-      _localStorage.write('user_type', userType.name);
-      // Without "remember me" the session ends on the next app launch
-      _localStorage.write(rememberMeKey, rememberMe.value);
-
-      Get.offAllNamed(
-        AppRoutes.main,
-        arguments: userType,
-      );
-      PushNotificationService.to.onSignedIn();
+      await completeSignIn(response, rememberMe: rememberMe.value);
     } catch (e) {
       AppServices.showError(apiErrorMessage(e, fallback: 'Login failed'));
     } finally {

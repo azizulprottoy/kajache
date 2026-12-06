@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:kaj_ache/core/utils/translation_keys.dart';
 import '../controllers/register_controller.dart';
+import 'widgets/google_sign_in_button.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -317,6 +318,15 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                     ),
                   ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Uses the account type chosen above for a new account.
+                GoogleSignInButton(
+                  roleTitle: () => selectedAccountType.value == 'buyer'
+                      ? 'customer'
+                      : 'technician',
                 ),
 
                 const SizedBox(height: 24),

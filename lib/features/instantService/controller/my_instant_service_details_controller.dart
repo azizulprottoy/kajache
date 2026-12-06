@@ -6,6 +6,9 @@ import 'package:get/get.dart';
 import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../core/storage/local_storage_service.dart';
 import '../../../core/utils/translation_keys.dart';
+import '../../payments/gateway/gateway_checkout.dart';
+import '../../payments/gateway/gateway_models.dart';
+import '../../payments/gateway/gateway_repository.dart';
 import '../../payments/models/payment_method_model.dart';
 import '../../payments/repository/payment_repository.dart';
 import '../model/instant_service_model.dart';
@@ -88,6 +91,41 @@ class MyInstantServiceDetailsController extends GetxController {
 
     fetchInstantService();
     _fetchPaymentMethods();
+    _fetchGateways();
+  }
+
+  /// Online gateways (EPS / bKash). When one is selected it takes priority
+  /// over [selectedPaymentMethod]; picking a manual method clears it.
+  final availableGateways = <PaymentGateway>[].obs;
+  final selectedGateway = Rxn<PaymentGateway>();
+
+  Future<void> _fetchGateways() async {
+    final gateways = await GatewayRepository().availableGateways();
+    if (isClosed) return;
+    availableGateways.assignAll(gateways);
+    if (gateways.isNotEmpty) selectedGateway.value = gateways.first;
+  }
+
+  /// Pays the platform fee through [selectedGateway].
+  Future<bool> payInstantServiceOnline() async {
+    final gateway = selectedGateway.value;
+    if (gateway == null || isSubmittingPayment.value) return false;
+    if (!isPaymentDue) {
+      AppServices.showError(TKeys.paymentNotDue.tr, title: TKeys.error.tr);
+      return false;
+    }
+    isSubmittingPayment.value = true;
+    try {
+      final status = await GatewayCheckout.pay(
+        gateway: gateway,
+        purpose: GatewayPurpose.instantServiceFee,
+        refId: instantServiceId,
+      );
+      await fetchInstantService();
+      return status == GatewayPaymentStatus.success;
+    } finally {
+      if (!isClosed) isSubmittingPayment.value = false;
+    }
   }
 
   Future<void> _fetchPaymentMethods() async {

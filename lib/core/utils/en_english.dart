@@ -568,4 +568,27 @@ const Map<String, String> enUS = {
   TKeys.vehiclesCallNow:            'Call us now',
   TKeys.vehiclesEmergencyNote:      'Medical emergency? Call 999, the national emergency service.',
   TKeys.browseWithoutLogin:         'Browse without logging in',
+
+  // Google sign-in
+  TKeys.orDivider:                  'or',
+  TKeys.continueWithGoogle:         'Continue with Google',
+  TKeys.googleSignInFailed:         'Google sign-in failed. Please try again.',
+  TKeys.googleSignInUnavailable:    'Google sign-in is not available right now. Please log in with your email or phone.',
+
+  // Online payment gateways
+  TKeys.payOnline:                  'Pay online',
+  TKeys.gatewayRedirectNote:        'You will complete the payment securely on the @gateway page. No transaction ID needed.',
+  TKeys.gatewayStarting:            'Opening secure payment...',
+  TKeys.gatewayStartFailed:         'Could not start the online payment. Please try again.',
+  TKeys.gatewayConfirming:          'Confirming your payment...',
+  TKeys.cancelPaymentTitle:         'Leave payment?',
+  TKeys.cancelPaymentMsg:           'Your payment is not complete. Do you want to leave this page?',
+  TKeys.gatewayPendingTitle:        'Payment processing',
+  TKeys.gatewayPendingMsg:          'We have not received the final confirmation yet. Your order will update automatically once the payment is confirmed. Do not pay again.',
+  TKeys.gatewayAttentionTitle:      'Payment received',
+  TKeys.gatewayAttentionMsg:        'Your payment was received, but we could not apply it to your order. Please contact support. Do not pay again.',
+  TKeys.gatewayCancelledTitle:      'Payment cancelled',
+  TKeys.gatewayCancelledMsg:        'The payment was not completed. You can try again any time.',
+  TKeys.gatewayFailedTitle:         'Payment failed',
+  TKeys.gatewayFailedMsg:           'The payment did not go through. Please try again.',
 };

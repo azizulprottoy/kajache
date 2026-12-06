@@ -571,4 +571,27 @@ class TKeys {
   static const vehiclesCallNow             = 'vehicles_call_now';
   static const vehiclesEmergencyNote       = 'vehicles_emergency_note';
   static const browseWithoutLogin          = 'browse_without_login';
+
+  // Google sign-in
+  static const orDivider                   = 'or_divider';
+  static const continueWithGoogle          = 'continue_with_google';
+  static const googleSignInFailed          = 'google_sign_in_failed';
+  static const googleSignInUnavailable     = 'google_sign_in_unavailable';
+
+  // Online payment gateways (EPS / bKash)
+  static const payOnline                   = 'pay_online';
+  static const gatewayRedirectNote         = 'gateway_redirect_note';
+  static const gatewayStarting             = 'gateway_starting';
+  static const gatewayStartFailed          = 'gateway_start_failed';
+  static const gatewayConfirming           = 'gateway_confirming';
+  static const cancelPaymentTitle          = 'cancel_payment_title';
+  static const cancelPaymentMsg            = 'cancel_payment_msg';
+  static const gatewayPendingTitle         = 'gateway_pending_title';
+  static const gatewayPendingMsg           = 'gateway_pending_msg';
+  static const gatewayAttentionTitle       = 'gateway_attention_title';
+  static const gatewayAttentionMsg         = 'gateway_attention_msg';
+  static const gatewayCancelledTitle       = 'gateway_cancelled_title';
+  static const gatewayCancelledMsg         = 'gateway_cancelled_msg';
+  static const gatewayFailedTitle          = 'gateway_failed_title';
+  static const gatewayFailedMsg            = 'gateway_failed_msg';
 }

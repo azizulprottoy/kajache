@@ -570,4 +570,27 @@ const Map<String, String> bnBD = {
   TKeys.vehiclesCallNow:            'এখনই কল করুন',
   TKeys.vehiclesEmergencyNote:      'জরুরি চিকিৎসা প্রয়োজন? জাতীয় জরুরি সেবা ৯৯৯-এ কল করুন।',
   TKeys.browseWithoutLogin:         'লগইন ছাড়াই দেখুন',
+
+  // Google sign-in
+  TKeys.orDivider:                  'অথবা',
+  TKeys.continueWithGoogle:         'Google দিয়ে চালিয়ে যান',
+  TKeys.googleSignInFailed:         'Google সাইন-ইন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।',
+  TKeys.googleSignInUnavailable:    'এই মুহূর্তে Google সাইন-ইন চালু নেই। ইমেইল বা ফোন দিয়ে লগইন করুন।',
+
+  // Online payment gateways
+  TKeys.payOnline:                  'অনলাইনে পেমেন্ট',
+  TKeys.gatewayRedirectNote:        '@gateway পেজে নিরাপদে পেমেন্ট সম্পন্ন করবেন। ট্রানজেকশন আইডি লাগবে না।',
+  TKeys.gatewayStarting:            'নিরাপদ পেমেন্ট খোলা হচ্ছে...',
+  TKeys.gatewayStartFailed:         'অনলাইন পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন।',
+  TKeys.gatewayConfirming:          'আপনার পেমেন্ট নিশ্চিত করা হচ্ছে...',
+  TKeys.cancelPaymentTitle:         'পেমেন্ট ছেড়ে যাবেন?',
+  TKeys.cancelPaymentMsg:           'আপনার পেমেন্ট এখনো সম্পন্ন হয়নি। আপনি কি এই পেজ ছেড়ে যেতে চান?',
+  TKeys.gatewayPendingTitle:        'পেমেন্ট প্রক্রিয়াধীন',
+  TKeys.gatewayPendingMsg:          'চূড়ান্ত নিশ্চিতকরণ এখনো পাওয়া যায়নি। পেমেন্ট নিশ্চিত হলে আপনার অর্ডার নিজে থেকেই আপডেট হবে। আবার পেমেন্ট করবেন না।',
+  TKeys.gatewayAttentionTitle:      'পেমেন্ট পাওয়া গেছে',
+  TKeys.gatewayAttentionMsg:        'আপনার পেমেন্ট পাওয়া গেছে, কিন্তু অর্ডারে যুক্ত করা যায়নি। সাপোর্টে যোগাযোগ করুন। আবার পেমেন্ট করবেন না।',
+  TKeys.gatewayCancelledTitle:      'পেমেন্ট বাতিল',
+  TKeys.gatewayCancelledMsg:        'পেমেন্ট সম্পন্ন হয়নি। যেকোনো সময় আবার চেষ্টা করতে পারেন।',
+  TKeys.gatewayFailedTitle:         'পেমেন্ট ব্যর্থ',
+  TKeys.gatewayFailedMsg:           'পেমেন্ট সম্পন্ন হয়নি। আবার চেষ্টা করুন।',
 };

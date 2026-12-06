@@ -11,6 +11,7 @@ import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/common_app_bar.dart';
 import '../controller/recruitment_request_controller.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
+import '../../payments/gateway/gateway_option_tile.dart';
 
 class RecruitmentRequestPage extends GetView<RecruitmentRequestController> {
   const RecruitmentRequestPage({super.key});
@@ -286,19 +287,33 @@ class RecruitmentRequestPage extends GetView<RecruitmentRequestController> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         );
                       }
-                      if (controller.paymentMethodsList.isEmpty) {
+                      final gateways = controller.availableGateways;
+                      if (controller.paymentMethodsList.isEmpty &&
+                          gateways.isEmpty) {
                         return Text(TKeys.noData.tr);
                       }
+                      final selectedGateway = controller.selectedGateway.value;
                       return Column(
-                        children: controller.paymentMethodsList.map((m) {
-                          final isSelected =
+                        children: [
+                          for (final gateway in gateways)
+                            GatewayChoiceCard(
+                              gateway: gateway,
+                              selected: selectedGateway == gateway,
+                              onTap: () =>
+                                  controller.selectedGateway.value = gateway,
+                            ),
+                          ...controller.paymentMethodsList.map((m) {
+                          final isSelected = selectedGateway == null &&
                               controller.selectedPaymentMethod.value?.id == m.id;
                           final plainDesc =
                               (m.description.isNotEmpty ? m.description : m.account)
                                   .replaceAll(RegExp(r'<[^>]*>'), '')
                                   .trim();
                           return GestureDetector(
-                            onTap: () => controller.selectedPaymentMethod.value = m,
+                            onTap: () {
+                              controller.selectedGateway.value = null;
+                              controller.selectedPaymentMethod.value = m;
+                            },
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
                               margin: const EdgeInsets.only(bottom: 10),
@@ -394,26 +409,41 @@ class RecruitmentRequestPage extends GetView<RecruitmentRequestController> {
                               ),
                             ),
                           );
-                        }).toList(),
+                        }),
+                        ],
                       );
                     }),
 
-                    const SizedBox(height: 12),
-                    _FieldLabel(TKeys.transactionId.tr, theme),
-                    const SizedBox(height: 6),
-                    TextFormField(
-                      controller: controller.transactionIdController,
-                      decoration: InputDecoration(
-                        hintText: TKeys.transactionIdHint.tr,
-                        prefixIcon: const Icon(Icons.receipt_long_outlined),
-                        border:
-                            OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty
-                              ? TKeys.transactionIdRequired.tr
-                              : null,
-                    ),
+                    Obx(() {
+                      final gateway = controller.selectedGateway.value;
+                      if (gateway != null) {
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: GatewayPayNote(gateway: gateway),
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 12),
+                          _FieldLabel(TKeys.transactionId.tr, theme),
+                          const SizedBox(height: 6),
+                          TextFormField(
+                            controller: controller.transactionIdController,
+                            decoration: InputDecoration(
+                              hintText: TKeys.transactionIdHint.tr,
+                              prefixIcon:
+                                  const Icon(Icons.receipt_long_outlined),
+                              border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12)),
+                            ),
+                            validator: (v) => v == null || v.trim().isEmpty
+                                ? TKeys.transactionIdRequired.tr
+                                : null,
+                          ),
+                        ],
+                      );
+                    }),
                   ],
                 ),
               ),
