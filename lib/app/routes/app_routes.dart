@@ -33,6 +33,10 @@ class AppRoutes {
   static const myBookingDetails   ='/myBookingDetails';
   static const supportChatPage = '/supportChat';
 
+  // Invoices
+  static const invoices = '/invoices';
+  static const invoiceDetails = '/invoiceDetails';
+
   // Instant Service
   static const instantServicePage = '/instantServicePage';
   static const myInstantServices = '/myInstantServices';

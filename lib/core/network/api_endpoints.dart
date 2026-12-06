@@ -15,6 +15,13 @@ class ApiEndpoints {
   static String gatewayCreatePayment(String gateway) => '/$gateway/create-payment';
   static String gatewayQueryPayment(String gateway) => '/$gateway/query-payment';
 
+  // Invoices (one per successful payment)
+  static const String myInvoices = '/invoice/my';
+  static String invoiceById(String id) => '/invoice/$id';
+  static String invoiceHtml(String id) => '/invoice/$id/html';
+  static String invoiceByPayment(String paymentId) =>
+      '/invoice/payment/$paymentId';
+
   // Users
   static const String users = '/users';
   static String userById(String id) => '/users/$id';

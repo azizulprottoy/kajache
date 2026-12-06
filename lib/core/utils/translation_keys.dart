@@ -570,6 +570,10 @@ class TKeys {
   static const vehiclesAvailable24         = 'vehicles_available_24';
   static const vehiclesCallNow             = 'vehicles_call_now';
   static const vehiclesEmergencyNote       = 'vehicles_emergency_note';
+  static const vehiclesCall                = 'vehicles_call';
+  static const vehiclesKindVan             = 'vehicles_kind_van';
+  static const vehiclesKindTruck           = 'vehicles_kind_truck';
+  static const vehiclesKindAmbulance       = 'vehicles_kind_ambulance';
   static const browseWithoutLogin          = 'browse_without_login';
 
   // Google sign-in
@@ -594,4 +598,36 @@ class TKeys {
   static const gatewayCancelledMsg         = 'gateway_cancelled_msg';
   static const gatewayFailedTitle          = 'gateway_failed_title';
   static const gatewayFailedMsg            = 'gateway_failed_msg';
+
+  // ── Invoices ────────────────────────────────────────────────────────────────
+  static const invoices                       = 'invoice_invoices';
+  static const invoiceDetails                 = 'invoice_details';
+  static const invoiceNoInvoices              = 'invoice_no_invoices';
+  static const invoiceNoInvoicesMsg           = 'invoice_no_invoices_msg';
+  static const invoiceLoadFailed              = 'invoice_load_failed';
+  static const invoiceNotFound                = 'invoice_not_found';
+  static const invoiceLoadMore                = 'invoice_load_more';
+  static const invoiceBilledTo                = 'invoice_billed_to';
+  static const invoicePaidOn                  = 'invoice_paid_on';
+  static const invoiceType                    = 'invoice_type';
+  static const invoiceItems                   = 'invoice_items';
+  static const invoiceDescription             = 'invoice_description';
+  static const invoiceQty                     = 'invoice_qty';
+  static const invoiceUnitPrice               = 'invoice_unit_price';
+  static const invoiceAmount                  = 'invoice_amount';
+  static const invoiceSubtotal                = 'invoice_subtotal';
+  static const invoiceTotal                   = 'invoice_total';
+  static const invoiceRefunds                 = 'invoice_refunds';
+  static const invoiceRefundedAmount          = 'invoice_refunded_amount';
+  static const invoiceNetPaid                 = 'invoice_net_paid';
+  static const invoiceCopied                  = 'invoice_copied';
+  static const invoiceStatusPaid              = 'invoice_status_paid';
+  static const invoiceStatusPartiallyRefunded = 'invoice_status_partially_refunded';
+  static const invoiceStatusRefunded          = 'invoice_status_refunded';
+  static const invoiceTypeSystemFee           = 'invoice_type_system_fee';
+  static const invoiceTypeBookingFee          = 'invoice_type_booking_fee';
+  static const invoiceTypeInstantServiceFee   = 'invoice_type_instant_service_fee';
+  static const invoiceTypeRecruitmentFee      = 'invoice_type_recruitment_fee';
+  static const invoiceTypeSubscriptionFee     = 'invoice_type_subscription_fee';
+  static const invoiceTypeOther               = 'invoice_type_other';
 }

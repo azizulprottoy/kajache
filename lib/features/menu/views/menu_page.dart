@@ -107,6 +107,14 @@ class MenuPage extends StatelessWidget {
                     Get.toNamed(AppRoutes.rewordPage);
                   },
                 ),
+                _MenuDivider(),
+                _MenuTile(
+                  icon: Icons.receipt_long_outlined,
+                  title: TKeys.invoices.tr,
+                  onTap: () {
+                    Get.toNamed(AppRoutes.invoices);
+                  },
+                ),
               ],
             ),
 

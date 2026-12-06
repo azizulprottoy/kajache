@@ -37,6 +37,9 @@ import '../../features/home/views/home_page.dart';
 import '../../features/main/binding/main_binding.dart';
 import '../../features/main/view/main_page.dart';
 import '../../features/menu/views/menu_page.dart';
+import '../../features/invoices/bindings/invoice_binding.dart';
+import '../../features/invoices/views/invoice_details_page.dart';
+import '../../features/invoices/views/invoice_list_page.dart';
 import '../../features/my_bookings/bindings/MyBookDetailsBinding.dart';
 import '../../features/my_bookings/bindings/my_booking_binding.dart';
 import '../../features/my_bookings/view/my_booking_details_page.dart';
@@ -274,6 +277,16 @@ class AppPages {
       name: AppRoutes.myRecruitmentApplications,
       page: () => const MyApplicationsPage(),
       binding: MyApplicationsBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.invoices,
+      page: () => const InvoiceListPage(),
+      binding: InvoiceListBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.invoiceDetails,
+      page: () => const InvoiceDetailsPage(),
+      binding: InvoiceDetailsBinding(),
     ),
   ];
 }
