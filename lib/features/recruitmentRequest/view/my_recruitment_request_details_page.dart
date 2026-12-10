@@ -13,6 +13,7 @@ import '../../../shared/widgets/job_feedback_sheets.dart';
 import '../controller/my_recruitment_request_details_controller.dart';
 import '../model/recruitment_request_model.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
+import 'package:kaj_ache/shared/widgets/default_post_image.dart';
 import '../../../shared/widgets/technician_portfolio_section.dart';
 import '../../payments/gateway/gateway_option_tile.dart';
 
@@ -397,13 +398,9 @@ class _JobIcon extends StatelessWidget {
   final ColorScheme colors;
   const _JobIcon({required this.colors});
 
+  // No image (or a broken one): the default post photo
   @override
-  Widget build(BuildContext context) => Container(
-        width: 64,
-        height: 64,
-        color: colors.primaryContainer,
-        child: Icon(Icons.badge_outlined, color: colors.onPrimaryContainer),
-      );
+  Widget build(BuildContext context) => const DefaultPostImage(width: 64, height: 64);
 }
 
 class _InfoRow extends StatelessWidget {

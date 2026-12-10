@@ -9,6 +9,7 @@ import '../../../shared/widgets/booking_status_helper.dart';
 import '../../../shared/widgets/common_app_bar.dart';
 import '../controller/my_recruitment_requests_controller.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
+import 'package:kaj_ache/shared/widgets/default_post_image.dart';
 
 class MyRecruitmentRequestsPage extends GetView<MyRecruitmentRequestsController> {
   const MyRecruitmentRequestsPage({super.key});
@@ -120,19 +121,9 @@ class MyRecruitmentRequestsPage extends GetView<MyRecruitmentRequestsController>
                                               width: 46,
                                               height: 46,
                                               fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) => Container(
-                                                width: 46,
-                                                height: 46,
-                                                color: colorScheme.primaryContainer,
-                                                child: Icon(Icons.badge_outlined, color: colorScheme.onPrimaryContainer),
-                                              ),
+                                              errorBuilder: (_, __, ___) => const DefaultPostImage(width: 46, height: 46),
                                             )
-                                          : Container(
-                                              width: 46,
-                                              height: 46,
-                                              color: colorScheme.primaryContainer,
-                                              child: Icon(Icons.badge_outlined, color: colorScheme.onPrimaryContainer),
-                                            );
+                                          : const DefaultPostImage(width: 46, height: 46);
                                     }(),
                                   ),
                                   const SizedBox(width: 12),

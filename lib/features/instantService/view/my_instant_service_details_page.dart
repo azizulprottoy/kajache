@@ -12,6 +12,7 @@ import '../../../shared/widgets/job_feedback_sheets.dart';
 import '../controller/my_instant_service_details_controller.dart';
 import '../model/instant_service_model.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
+import 'package:kaj_ache/shared/widgets/default_post_image.dart';
 import '../../../shared/widgets/technician_portfolio_section.dart';
 import '../../payments/gateway/gateway_option_tile.dart';
 
@@ -1115,15 +1116,9 @@ class _ServiceIcon extends StatelessWidget {
 
   const _ServiceIcon({required this.colors});
 
+  // No image (or a broken one): the default post photo
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 76,
-      height: 76,
-      color: colors.primaryContainer,
-      child: Icon(Icons.bolt_outlined, color: colors.onPrimaryContainer),
-    );
-  }
+  Widget build(BuildContext context) => const DefaultPostImage(width: 76, height: 76);
 }
 
 class _EmptyBids extends StatelessWidget {

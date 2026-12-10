@@ -15,6 +15,7 @@ import '../controllers/home_controller.dart';
 import '../../../core/utils/media_url_helper.dart';
 import '../../../core/utils/money_format.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
+import 'package:kaj_ache/shared/widgets/default_post_image.dart';
 
 class HomePage extends GetView<HomeController> {
   const HomePage({super.key});
@@ -248,10 +249,8 @@ class _HomeJobTile extends StatelessWidget {
   const _HomeJobTile({required this.title, required this.subtitle,
       this.image = '', required this.onTap, required this.colorScheme, required this.theme});
 
-  Widget _placeholderBox() => Container(
-    width: 148, height: 92,
-    decoration: BoxDecoration(color: colorScheme.primaryContainer, borderRadius: BorderRadius.circular(7)),
-  );
+  // No image (or a broken one): the default post photo
+  Widget _placeholderBox() => const DefaultPostImage(width: 148, height: 92);
 
   @override
   Widget build(BuildContext context) => GestureDetector(
