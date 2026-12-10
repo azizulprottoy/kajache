@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "279075178563",
-    "project_id": "kajache-82e1c",
-    "storage_bucket": "kajache-82e1c.firebasestorage.app"
+    "project_number": "533717850163",
+    "project_id": "kajache-ecosystem",
+    "storage_bucket": "kajache-ecosystem.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:279075178563:android:7526896e95b8d803a1acf6",
+        "mobilesdk_app_id": "1:533717850163:android:509e3ea95e2ba65c732b46",
         "android_client_info": {
           "package_name": "com.cloud_company_cc.kaj_ache"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBGUpo4t-LylWO3IcAiPI0LqApRWh18TQ8"
+          "current_key": "AIzaSyA_TeoNnZvvqMfWk-2pdP7yYSRK7BH02WM"
         }
       ],
       "services": {

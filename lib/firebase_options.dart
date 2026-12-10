@@ -50,19 +50,18 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBGUpo4t-LylWO3IcAiPI0LqApRWh18TQ8',
-    appId: '1:279075178563:android:7526896e95b8d803a1acf6',
-    messagingSenderId: '279075178563',
-    projectId: 'kajache-82e1c',
-    storageBucket: 'kajache-82e1c.firebasestorage.app',
+    apiKey: 'AIzaSyA_TeoNnZvvqMfWk-2pdP7yYSRK7BH02WM',
+    appId: '1:533717850163:android:509e3ea95e2ba65c732b46',
+    messagingSenderId: '533717850163',
+    projectId: 'kajache-ecosystem',
+    storageBucket: 'kajache-ecosystem.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyB1-SgRe8tAmhUKV6YO_GS_seNu0szIpQo',
-    appId: '1:279075178563:ios:d4b7e5c08bb426d2a1acf6',
-    messagingSenderId: '279075178563',
-    projectId: 'kajache-82e1c',
-    storageBucket: 'kajache-82e1c.firebasestorage.app',
+    apiKey: 'AIzaSyBsh9E-44QNHsTnhs6tgus-gCDM0sdCxhs',
+    appId: '1:533717850163:ios:c882f66c3259d7a4732b46',
+    messagingSenderId: '533717850163',
+    projectId: 'kajache-ecosystem',
+    storageBucket: 'kajache-ecosystem.firebasestorage.app',
     iosBundleId: 'com.cloudcompanycc.kajache',
   );
 }
