@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../app/routes/app_routes.dart';
+import '../../../shared/widgets/app_image_picker.dart';
 import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/app_dialog.dart';
@@ -28,7 +28,6 @@ class RecruitmentRequestController extends GetxController {
 
   final RecruitmentRequestRepository repository = RecruitmentRequestRepository();
   final PaymentRepository _paymentRepository = PaymentRepository();
-  final ImagePicker _imagePicker = ImagePicker();
 
   static const int lastStep = 2;
   final currentStep = 1.obs;
@@ -108,15 +107,10 @@ class RecruitmentRequestController extends GetxController {
     return stripped.isEmpty;
   }
 
+  /// Camera or files, chosen in a bottom sheet
   Future<void> pickCoverImage() async {
-    final picked = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-    );
-
-    if (picked != null) {
-      pickedImage.value = File(picked.path);
-    }
+    final picked = await AppImagePicker.pickOne(quality: 85);
+    if (picked != null) pickedImage.value = picked;
   }
 
   /// First problem with the job details, or null when they're valid.

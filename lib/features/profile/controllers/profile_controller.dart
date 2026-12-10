@@ -5,8 +5,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
 
+import '../../../shared/widgets/app_image_picker.dart';
 import '../models/profile_model.dart';
 import '../models/worker_profile_model.dart';
 import '../../../core/network/geo_repository.dart';
@@ -15,7 +15,6 @@ import '../repository/profile_repository.dart';
 
 class ProfileController extends GetxController {
   final ProfileRepository _repository = ProfileRepository();
-  final ImagePicker _picker = ImagePicker();
 
   final Rx<ProfileType> profileType = ProfileType.buyer.obs;
   final Rxn<ProfileModel> profile = Rxn<ProfileModel>();
@@ -205,13 +204,12 @@ class ProfileController extends GetxController {
     }
   }
 
+  /// Camera or files, chosen in a bottom sheet. Smaller than other images:
+  /// the server caps profile photos at 2 MB.
   Future<void> pickAvatar() async {
-    final picked = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 80,
-    );
+    final picked = await AppImagePicker.pickOne(quality: 80, maxSide: 1024);
     if (picked != null) {
-      avatarFile.value = File(picked.path);
+      avatarFile.value = picked;
     }
   }
 

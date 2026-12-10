@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../core/network/geo_repository.dart';
+import '../../../shared/widgets/app_image_picker.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../main/controller/main_controller.dart';
 import '../../../core/utils/app_services.dart';
@@ -43,7 +43,6 @@ class BookingController extends GetxController {
   /// Job photos, same limit as the website and the backend upload route
   static const int maxPhotos = 8;
   final photos = <File>[].obs;
-  final ImagePicker _imagePicker = ImagePicker();
 
   /// District list for the dropdown; the map pin pre-selects a matching one
   final districts = <GeoModel>[].obs;
@@ -137,8 +136,9 @@ class BookingController extends GetxController {
   Future<void> pickPhotos() async {
     final remaining = maxPhotos - photos.length;
     if (remaining <= 0) return;
-    final picked = await _imagePicker.pickMultiImage(imageQuality: 85);
-    photos.addAll(picked.take(remaining).map((file) => File(file.path)));
+    // Camera adds one photo; files can add several at once
+    final picked = await AppImagePicker.pickMany(quality: 85);
+    photos.addAll(picked.take(remaining));
   }
 
   void removePhoto(int index) => photos.removeAt(index);

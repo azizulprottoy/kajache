@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
-import 'package:image_picker/image_picker.dart';
 
 import 'package:kaj_ache/core/utils/app_services.dart';
+import 'package:kaj_ache/shared/widgets/app_image_picker.dart';
 
 import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/translation_keys.dart';
@@ -28,7 +28,6 @@ class InstantServiceController extends GetxController {
   final formKey = GlobalKey<FormState>();
 
   final InstantServiceRepository repository = InstantServiceRepository();
-  final ImagePicker _imagePicker = ImagePicker();
 
   final isLoading = false.obs;
 
@@ -113,15 +112,10 @@ class InstantServiceController extends GetxController {
     return stripped.isEmpty;
   }
 
+  /// Camera or files, chosen in a bottom sheet
   Future<void> pickCoverImage() async {
-    final picked = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-    );
-
-    if (picked != null) {
-      pickedImage.value = File(picked.path);
-    }
+    final picked = await AppImagePicker.pickOne(quality: 85);
+    if (picked != null) pickedImage.value = picked;
   }
 
   Future<void> pickDate(BuildContext context) async {

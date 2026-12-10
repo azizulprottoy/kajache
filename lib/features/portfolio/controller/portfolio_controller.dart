@@ -4,8 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
-
+import '../../../shared/widgets/app_image_picker.dart';
 import '../../profile/models/profile_model.dart';
 import '../../profile/repository/profile_repository.dart';
 import '../model/portfolio_model.dart';
@@ -14,15 +13,12 @@ import '../repository/portfolio_repository.dart';
 class PortfolioController extends GetxController {
   final PortfolioRepository _repository;
   final ProfileRepository _profileRepository;
-  final ImagePicker _imagePicker;
 
   PortfolioController({
     PortfolioRepository? repository,
     ProfileRepository? profileRepository,
-    ImagePicker? imagePicker,
   })  : _repository = repository ?? PortfolioRepository(),
-        _profileRepository = profileRepository ?? ProfileRepository(),
-        _imagePicker = imagePicker ?? ImagePicker();
+        _profileRepository = profileRepository ?? ProfileRepository();
 
   final portfolioItems = <PortfolioItem>[].obs;
   final profile = Rxn<ProfileModel>();
@@ -76,16 +72,10 @@ class PortfolioController extends GetxController {
     selectedImage.value = null;
   }
 
+  /// Camera or files, chosen in a bottom sheet
   Future<void> pickImage() async {
-    final picked = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 82,
-      maxWidth: 1600,
-    );
-
-    if (picked != null) {
-      selectedImage.value = File(picked.path);
-    }
+    final picked = await AppImagePicker.pickOne(quality: 82);
+    if (picked != null) selectedImage.value = picked;
   }
 
   Future<bool> createPortfolio() async {

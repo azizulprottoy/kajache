@@ -630,4 +630,11 @@ class TKeys {
   static const invoiceTypeRecruitmentFee      = 'invoice_type_recruitment_fee';
   static const invoiceTypeSubscriptionFee     = 'invoice_type_subscription_fee';
   static const invoiceTypeOther               = 'invoice_type_other';
+
+  // Image picker bottom sheet
+  static const addPhoto                 = 'add_photo';
+  static const takePicture              = 'take_picture';
+  static const chooseFromFiles          = 'choose_from_files';
+  static const cameraPermissionDenied   = 'camera_permission_denied';
+  static const imagePickFailed          = 'image_pick_failed';
 }

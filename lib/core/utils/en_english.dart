@@ -627,4 +627,11 @@ const Map<String, String> enUS = {
   TKeys.invoiceTypeRecruitmentFee:      'Job posting fee',
   TKeys.invoiceTypeSubscriptionFee:     'Subscription',
   TKeys.invoiceTypeOther:               'Payment',
+
+  // Image picker bottom sheet
+  TKeys.addPhoto:               'Add a photo',
+  TKeys.takePicture:            'Take a picture',
+  TKeys.chooseFromFiles:        'Choose from files',
+  TKeys.cameraPermissionDenied: 'Camera access is off. Allow it in Settings to take a picture.',
+  TKeys.imagePickFailed:        'That image could not be opened. Please try another one.',
 };

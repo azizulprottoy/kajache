@@ -629,4 +629,11 @@ const Map<String, String> bnBD = {
   TKeys.invoiceTypeRecruitmentFee:      'চাকরির বিজ্ঞপ্তি ফি',
   TKeys.invoiceTypeSubscriptionFee:     'সাবস্ক্রিপশন',
   TKeys.invoiceTypeOther:               'পেমেন্ট',
+
+  // Image picker bottom sheet
+  TKeys.addPhoto:               'ছবি যোগ করুন',
+  TKeys.takePicture:            'ছবি তুলুন',
+  TKeys.chooseFromFiles:        'ফাইল থেকে বেছে নিন',
+  TKeys.cameraPermissionDenied: 'ক্যামেরার অনুমতি বন্ধ আছে। ছবি তুলতে সেটিংসে অনুমতি দিন।',
+  TKeys.imagePickFailed:        'ছবিটি খোলা যায়নি। অন্য একটি ছবি চেষ্টা করুন।',
 };
