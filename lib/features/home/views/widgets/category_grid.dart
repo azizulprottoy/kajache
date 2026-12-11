@@ -4,6 +4,7 @@ import '../../models/category_response_model.dart';
 import '../../../../shared/shimmers/category_shimmer.dart';
 import '../../../../core/utils/responsive.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
+import 'package:kaj_ache/shared/widgets/default_post_image.dart';
 
 class CategoryGrid extends StatelessWidget {
   final List<CategoryModel> categories;
@@ -66,12 +67,6 @@ class CategoryGrid extends StatelessWidget {
       tablet: 100.0,
       desktop: 130.0,
     );
-    final iconSize = Responsive.responsiveValue(
-      context,
-      mobile: 34.0,
-      tablet: 56.0,
-      desktop: 72.0,
-    );
     final crossAxisCount = columnsOf(context);
     final visibleCount = showAll
         ? categories.length
@@ -95,18 +90,10 @@ class CategoryGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final category = categories[index];
-        // Same size as a category image, so tiles without one stay aligned
-        final fallback = Container(
-          width: imageSize,
-          height: imageSize,
-          color: colorScheme.primary.withValues(alpha: 0.08),
-          alignment: Alignment.center,
-          child: Icon(
-            Icons.category_outlined,
-            color: colorScheme.primary,
-            size: iconSize,
-          ),
-        );
+        // No image of its own or from one of its services (the server fills
+        // that in), or a broken one: the default photo, at the same size so
+        // the tiles stay aligned.
+        final fallback = DefaultPostImage(width: imageSize, height: imageSize);
 
         return InkWell(
           borderRadius: BorderRadius.circular(14),

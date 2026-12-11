@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Photo shown for recruitment / instant service posts that have no image of
-/// their own (or whose image fails to load).
+/// Photo shown for recruitment / instant service posts, and categories, that
+/// have no image of their own (or whose image fails to load).
 const String kDefaultPostImage = 'assets/images/default_post.webp';
 
 class DefaultPostImage extends StatelessWidget {

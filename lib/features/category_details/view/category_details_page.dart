@@ -11,6 +11,7 @@ import '../../service_details/arguments/service_details_arguments.dart';
 import '../controller/category_details_controller.dart';
 import '../model/category_services_response_model.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
+import 'package:kaj_ache/shared/widgets/default_post_image.dart';
 import '../../../core/utils/html_text.dart';
 import '../../../core/utils/responsive.dart';
 
@@ -261,20 +262,13 @@ class _ImageFallback extends StatelessWidget {
 
   const _ImageFallback({required this.colorScheme});
 
+  /// No image of its own or from one of its services (the server fills that
+  /// in), or a broken one: the default photo, filling the banner.
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return const DefaultPostImage(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      alignment: Alignment.center,
-      child: Icon(
-        Icons.category_outlined,
-        size: 56,
-        color: colorScheme.primary,
-      ),
+      height: double.infinity,
     );
   }
 }
