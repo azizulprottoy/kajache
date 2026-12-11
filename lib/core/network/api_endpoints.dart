@@ -124,6 +124,10 @@ class ApiEndpoints {
   static const String notifications = '/notification';
   static const String notification = '/notification';
   static const String deviceToken = '/notification/device-token';
+  static const String myNotifications = '/notification/me';
+  static const String myUnreadNotificationCount = '/notification/me/unread-count';
+  static const String markAllNotificationsRead = '/notification/me/read-all';
+  static String notificationById(String id) => '/notification/$id';
 
   // Chat
   static const String chatMessages = '/chatmessage';

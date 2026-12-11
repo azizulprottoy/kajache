@@ -18,6 +18,7 @@ class TKeys {
   static const submit         = 'submit';
   static const search         = 'search';
   static const seeAll         = 'see_all';
+  static const showLess       = 'show_less';
   static const tryAgain       = 'try_again';
   static const change         = 'change';
   static const close          = 'close';
@@ -146,6 +147,12 @@ class TKeys {
   static const notifications  = 'notifications';
   static const markAllRead    = 'mark_all_read';
   static const noNotifications = 'no_notifications';
+  static const noNotificationsHint = 'no_notifications_hint';
+  static const notificationsLoadFailed = 'notifications_load_failed';
+  static const timeJustNow     = 'time_just_now';
+  static const timeMinutesAgo  = 'time_minutes_ago';
+  static const timeHoursAgo    = 'time_hours_ago';
+  static const timeDaysAgo     = 'time_days_ago';
 
   // ── Profile ─────────────────────────────────────────────────────────────────
   static const profile        = 'profile';

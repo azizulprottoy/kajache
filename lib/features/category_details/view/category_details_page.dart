@@ -67,7 +67,9 @@ class CategoryDetailsPage extends GetView<CategoryDetailsController> {
                       category.bannerImage,
                       width: double.infinity,
                       height: double.infinity,
-                      fit: BoxFit.contain,
+                      // Fill the box edge to edge (no bars at the sides);
+                      // a little of the top/bottom is trimmed instead.
+                      fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) =>
                           _ImageFallback(colorScheme: colorScheme),
                     ),

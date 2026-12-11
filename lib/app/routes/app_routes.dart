@@ -37,6 +37,9 @@ class AppRoutes {
   static const invoices = '/invoices';
   static const invoiceDetails = '/invoiceDetails';
 
+  // Notifications (the app bar bell)
+  static const notifications = '/notifications';
+
   // Instant Service
   static const instantServicePage = '/instantServicePage';
   static const myInstantServices = '/myInstantServices';

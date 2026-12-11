@@ -15,7 +15,26 @@ class CategoryGrid extends StatelessWidget {
     required this.categories,
     required this.isLoading,
     required this.onCategoryTap,
+    this.showAll = true,
   });
+
+  /// When false, only the first [collapsedRows] rows are shown.
+  final bool showAll;
+
+  static const int collapsedRows = 2;
+
+  /// Columns for the current screen size.
+  static int columnsOf(BuildContext context) => Responsive.responsiveValue(
+        context,
+        mobile: 4,
+        tablet: 5,
+        desktop: 6,
+      );
+
+  /// Whether [count] categories need more than [collapsedRows] rows here,
+  /// i.e. whether a "See All" toggle is useful.
+  static bool hasMoreThanCollapsed(BuildContext context, int count) =>
+      count > columnsOf(context) * collapsedRows;
 
   @override
   Widget build(BuildContext context) {
@@ -53,12 +72,10 @@ class CategoryGrid extends StatelessWidget {
       tablet: 56.0,
       desktop: 72.0,
     );
-    final crossAxisCount = Responsive.responsiveValue(
-      context,
-      mobile: 4,
-      tablet: 5,
-      desktop: 6,
-    );
+    final crossAxisCount = columnsOf(context);
+    final visibleCount = showAll
+        ? categories.length
+        : categories.length.clamp(0, crossAxisCount * collapsedRows);
 
     // Image + padding/gap, plus room for two label lines at the current
     // text scale so long (e.g. Bangla) names never overflow.
@@ -69,7 +86,7 @@ class CategoryGrid extends StatelessWidget {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: categories.length,
+      itemCount: visibleCount,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
         mainAxisSpacing: 3,
@@ -78,6 +95,18 @@ class CategoryGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final category = categories[index];
+        // Same size as a category image, so tiles without one stay aligned
+        final fallback = Container(
+          width: imageSize,
+          height: imageSize,
+          color: colorScheme.primary.withValues(alpha: 0.08),
+          alignment: Alignment.center,
+          child: Icon(
+            Icons.category_outlined,
+            color: colorScheme.primary,
+            size: iconSize,
+          ),
+        );
 
         return InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -85,30 +114,24 @@ class CategoryGrid extends StatelessWidget {
           child: Container(
 
             padding: const EdgeInsets.all(1),
+            // Top-aligned with a fixed-size image box, so every image and
+            // the first line of every name line up across the row, whether
+            // a name takes one line or two.
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                if (category.imageLink.isNotEmpty)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: AppNetworkImage(
-                      category.imageLink,
-                      width: imageSize,
-                      height: imageSize,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Icon(
-                        Icons.category_outlined,
-                        color: colorScheme.primary,
-                        size: iconSize,
-                      ),
-                    ),
-                  )
-                else
-                  Icon(
-                    Icons.category_outlined,
-                    color: colorScheme.primary,
-                    size: iconSize,
-                  ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: category.imageLink.isNotEmpty
+                      ? AppNetworkImage(
+                          category.imageLink,
+                          width: imageSize,
+                          height: imageSize,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => fallback,
+                        )
+                      : fallback,
+                ),
                 const SizedBox(height: 2),
                 Text(
                   category.localizedName,

@@ -20,10 +20,17 @@ import '../storage/local_storage_service.dart';
 /// - [onSignedOut] before the session is cleared: unregisters the device so
 ///   the next user of this phone doesn't get the previous user's pushes.
 ///
-/// The backend puts `data.type` (+ ids) on every push; [_openFromData] maps
-/// that to a screen.
+/// The backend puts `data.type` (+ ids) on every push; [openFromData] maps
+/// that to a screen. The in-app inbox uses it too.
 class PushNotificationService extends GetxService {
   static PushNotificationService get to => Get.find();
+
+  /// Set by the inbox (NotificationController): a push arrived while the
+  /// app is open, so the bell's unread count changed.
+  VoidCallback? onPushReceived;
+
+  /// Set by the inbox: a push was tapped (its `notificationId` is now read).
+  void Function(Map<String, dynamic> data)? onPushOpened;
 
   // Must match the channelId the backend sends (src/service/push.service.js).
   static const _channel = AndroidNotificationChannel(
@@ -51,7 +58,7 @@ class PushNotificationService extends GetxService {
       onDidReceiveNotificationResponse: (response) {
         final payload = response.payload;
         if (payload == null || payload.isEmpty) return;
-        _openFromData(Map<String, dynamic>.from(jsonDecode(payload)));
+        _open(Map<String, dynamic>.from(jsonDecode(payload)));
       },
     );
 
@@ -81,7 +88,7 @@ class PushNotificationService extends GetxService {
 
       // App was launched by tapping a notification while it was closed.
       final initial = await _messaging.getInitialMessage();
-      if (initial != null) _openFromData(initial.data);
+      if (initial != null) _open(initial.data);
     } catch (e) {
       debugPrint('Push setup failed: $e');
     }
@@ -114,9 +121,12 @@ class PushNotificationService extends GetxService {
 
     // Fires after register() and whenever Firebase rotates this device's ID.
     _messaging.onRegistered.listen(_registerToken);
-    FirebaseMessaging.onMessage.listen(_showForeground);
+    FirebaseMessaging.onMessage.listen((m) {
+      _showForeground(m);
+      onPushReceived?.call();
+    });
     // App was in the background and the user tapped the notification.
-    FirebaseMessaging.onMessageOpenedApp.listen((m) => _openFromData(m.data));
+    FirebaseMessaging.onMessageOpenedApp.listen((m) => _open(m.data));
   }
 
   Future<void> _registerToken(String token) async {
@@ -153,7 +163,16 @@ class PushNotificationService extends GetxService {
     );
   }
 
-  void _openFromData(Map<String, dynamic> data) {
+  /// A push was tapped: tell the inbox, then open its screen.
+  void _open(Map<String, dynamic> data) {
+    onPushOpened?.call(data);
+    openFromData(data);
+  }
+
+  /// Opens the screen a notification is about, from its `data`
+  /// ({type, bookingId / bidId / instantServiceId / recruitmentRequestId}).
+  /// Does nothing for a notification without a known type.
+  void openFromData(Map<String, dynamic> data) {
     final isProvider =
         Get.find<LocalStorageService>().read<String>('user_type') ==
             'serviceProvider';

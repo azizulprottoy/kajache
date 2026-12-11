@@ -9,6 +9,7 @@ import '../../../shared/shimmers/shome_shimmer.dart';
 import '../../sbooking/booking_details_arguments.dart';
 import '../controllers/shome_controller.dart';
 import '../models/available_booking_response_model.dart';
+import 'widgets/section_header.dart';
 
 class SHomePage extends GetView<SHomeController> {
   const SHomePage({super.key});
@@ -71,13 +72,7 @@ class SHomePage extends GetView<SHomeController> {
 
                 const SizedBox(height: 20),
 
-                Text(
-                  TKeys.todayOverview.tr,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
+                SectionHeader(title: TKeys.todayOverview.tr),
                 const SizedBox(height: 12),
 
                 Row(
@@ -174,13 +169,7 @@ class SHomePage extends GetView<SHomeController> {
 
                 const SizedBox(height: 24),
 
-                Text(
-                  TKeys.availableJobs.tr,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
+                SectionHeader(title: TKeys.availableJobs.tr),
                 const SizedBox(height: 12),
 
                 if (controller.availableBookings.isEmpty)
@@ -532,19 +521,12 @@ class _SectionHeader extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Row(children: [
-      Icon(icon, size: 18, color: colorScheme.primary),
-      const SizedBox(width: 8),
-      Expanded(child: Text(title, style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.bold, color: colorScheme.onSurface))),
-      TextButton(
-        onPressed: onSeeAll,
-        child: Text(TKeys.seeAll.tr,
-            style: theme.textTheme.labelMedium?.copyWith(color: colorScheme.primary)),
-      ),
-    ]);
-  }
+  Widget build(BuildContext context) => SectionHeader(
+        title: title,
+        icon: icon,
+        actionLabel: TKeys.seeAll.tr,
+        onAction: onSeeAll,
+      );
 }
 
 class _QuickJobTile extends StatelessWidget {

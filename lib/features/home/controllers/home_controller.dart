@@ -33,6 +33,12 @@ class HomeController extends GetxController {
 
   final RxList<AppBannerModel> banners = <AppBannerModel>[].obs;
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
+
+  /// Home shows two rows of categories until "See All" expands the grid.
+  final RxBool showAllCategories = false.obs;
+
+  void toggleCategories() => showAllCategories.toggle();
+
   final RxList<ServiceModel> popularServices = <ServiceModel>[].obs;
   final RxList<ServiceModel> vehicleServices = <ServiceModel>[].obs;
 

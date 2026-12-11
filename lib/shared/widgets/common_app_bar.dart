@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import '../../../core/controller/local_controller.dart';
 import '../../../core/auth/auth_session.dart';
 import '../../../core/utils/translation_keys.dart';
+import '../../app/routes/app_routes.dart';
+import '../../features/notifications/controllers/notification_controller.dart';
 
 class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -12,6 +14,8 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBack;
   /// Shows a Login button in place of the bell while browsing as a guest.
   final bool showLoginButton;
+  /// The notifications bell; off on the notifications page itself.
+  final bool showBell;
 
   const CommonAppBar({
     super.key,
@@ -21,6 +25,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showLanguageToggle = true,
     this.showBack = false,
     this.showLoginButton = false,
+    this.showBell = true,
   });
 
   @override
@@ -114,9 +119,12 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
                     child: Text(TKeys.login.tr),
                   ),
                 )
-              : _bellButton(colorScheme))
-        else
-          _bellButton(colorScheme),
+              : showBell
+                  ? const _NotificationBell()
+                  : const SizedBox.shrink())
+        else if (showBell)
+          const _NotificationBell(),
+        ...?actions,
 
 
         const SizedBox(width: 4),
@@ -125,10 +133,39 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-Widget _bellButton(ColorScheme colorScheme) => IconButton(
-      onPressed: () {},
-      icon: Icon(Icons.notifications_outlined, color: colorScheme.onSurface),
-    );
+/// Opens the notifications page, with a red badge for unread ones.
+/// Guests are sent to login instead.
+class _NotificationBell extends StatelessWidget {
+  const _NotificationBell();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Obx(() {
+      final signedIn = AuthSession.signedIn.value;
+      final count = signedIn && Get.isRegistered<NotificationController>()
+          ? NotificationController.to.unreadCount.value
+          : 0;
+
+      return IconButton(
+        tooltip: TKeys.notifications.tr,
+        onPressed: () {
+          if (AuthSession.requireLogin()) Get.toNamed(AppRoutes.notifications);
+        },
+        icon: Badge(
+          isLabelVisible: count > 0,
+          backgroundColor: colorScheme.error,
+          label: Text(count > 99 ? '99+' : '$count'),
+          child: Icon(
+            count > 0 ? Icons.notifications_rounded : Icons.notifications_outlined,
+            color: colorScheme.onSurface,
+          ),
+        ),
+      );
+    });
+  }
+}
 
 class _LangOption extends StatelessWidget {
   final String label;

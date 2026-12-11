@@ -29,6 +29,7 @@ const Map<String, String> bnBD = {
   TKeys.submit:            'জমা দিন',
   TKeys.search:            'খুঁজুন',
   TKeys.seeAll:            'সব দেখুন',
+  TKeys.showLess:          'কম দেখুন',
   TKeys.district:            'জেলা',
   TKeys.area:                'এলাকা',
   TKeys.selectDistrict:      'জেলা নির্বাচন করুন',
@@ -148,6 +149,12 @@ const Map<String, String> bnBD = {
   TKeys.notifications:     'বিজ্ঞপ্তিসমূহ',
   TKeys.markAllRead:       'সব পঠিত হিসেবে চিহ্নিত করুন',
   TKeys.noNotifications:   'কোনো বিজ্ঞপ্তি নেই',
+  TKeys.noNotificationsHint: 'আপনার বুকিং, বিড ও মেসেজের আপডেট এখানে দেখা যাবে।',
+  TKeys.notificationsLoadFailed: 'বিজ্ঞপ্তি লোড করা যায়নি',
+  TKeys.timeJustNow:       'এইমাত্র',
+  TKeys.timeMinutesAgo:    '@n মিনিট আগে',
+  TKeys.timeHoursAgo:      '@n ঘণ্টা আগে',
+  TKeys.timeDaysAgo:       '@n দিন আগে',
 
   // Profile
   TKeys.profile:           'প্রোফাইল',

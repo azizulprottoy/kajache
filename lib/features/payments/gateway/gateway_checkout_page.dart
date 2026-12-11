@@ -161,6 +161,8 @@ class _GatewayCheckoutPageState extends State<GatewayCheckoutPage> {
           title: widget.title,
           showBack: false,
           showLanguageToggle: false,
+          // Don't offer a way out mid-payment other than the close button
+          showBell: false,
           actions: [
             IconButton(
               icon: const Icon(Icons.close),

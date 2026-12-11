@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:kaj_ache/app/theme/context_extension.dart';
 
+import '../../app/theme/app_colors.dart';
+
+/// Bottom navigation in the brand colours: a dark green bar with white
+/// icons, and a raised round Home button in the middle that turns the
+/// logo's yellow when Home is open.
 class CommonBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final bool isServiceProvider;
@@ -13,82 +17,92 @@ class CommonBottomNavBar extends StatelessWidget {
     required this.isServiceProvider,
   });
 
+  /// Yellow from the logo (also used by the home vehicle cards).
+  static const brandYellow = Color(0xFFFBC40F);
+
+  static const _barHeight = 62.0;
+  static const _homeSize = 60.0;
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final homeSelected = currentIndex == 1;
+    // The ring around Home matches the page behind the bar, so the button
+    // looks like it sits in a notch.
+    final pageColor = Theme.of(context).scaffoldBackgroundColor;
+
     return SizedBox(
-      height: 60 + bottomInset,
+      height: _barHeight + bottomInset,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.bottomCenter,
         children: [
           Container(
-            height: 60 + bottomInset,
+            height: _barHeight + bottomInset,
             padding: EdgeInsets.only(bottom: bottomInset),
             decoration: BoxDecoration(
-              color: context.colors.surface,
-              border: Border(
-                top: BorderSide(
-                  color: context.colors.borderColor,
+              color: AppColors.primary,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.15),
+                  blurRadius: 16,
+                  offset: const Offset(0, -4),
                 ),
-              ),
+              ],
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _NavItem(
-                  selectedIcon: isServiceProvider
-                      ? Icons.bar_chart_rounded
-                      : Icons.design_services,
-                  unselectedIcon: isServiceProvider
-                      ? Icons.bar_chart_outlined
-                      : Icons.design_services_outlined,
-                  isSelected: currentIndex == 0,
-                  onTap: () => onTap(0),
+                Expanded(
+                  child: _NavItem(
+                    selectedIcon: isServiceProvider
+                        ? Icons.bar_chart_rounded
+                        : Icons.design_services,
+                    unselectedIcon: isServiceProvider
+                        ? Icons.bar_chart_outlined
+                        : Icons.design_services_outlined,
+                    isSelected: currentIndex == 0,
+                    onTap: () => onTap(0),
+                  ),
                 ),
-
-                 SizedBox(width: 20),
-
-                _NavItem(
-                  selectedIcon: Icons.person,
-                  unselectedIcon: Icons.person_outline,
-                  isSelected: currentIndex == 2,
-                  onTap: () => onTap(2),
+                // Room for the Home button
+                const SizedBox(width: _homeSize + 24),
+                Expanded(
+                  child: _NavItem(
+                    selectedIcon: Icons.person,
+                    unselectedIcon: Icons.person_outline,
+                    isSelected: currentIndex == 2,
+                    onTap: () => onTap(2),
+                  ),
                 ),
               ],
             ),
           ),
 
           Positioned(
-            top: -22,
+            top: -24,
             child: GestureDetector(
               onTap: () => onTap(1),
-              child: Container(
-                width: 58,
-                height: 58,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: _homeSize,
+                height: _homeSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: currentIndex == 1
-                      ? context.colors.primary
-                      : context.colors.surface,
-                  border: Border.all(
-                    color: context.colors.borderColor,
-                    width: 1.5,
-                  ),
+                  color: homeSelected ? brandYellow : Colors.white,
+                  border: Border.all(color: pageColor, width: 4),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.16),
+                      color: AppColors.primaryDark.withValues(alpha: 0.25),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
                   ],
                 ),
                 child: Icon(
-                  currentIndex == 1 ? Icons.home : Icons.home_outlined,
-                  size: 30,
-                  color: currentIndex == 1
-                      ? context.colors.onPrimary
-                      : context.colors.primary,
+                  homeSelected ? Icons.home_rounded : Icons.home_outlined,
+                  size: 28,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -114,14 +128,31 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onTap,
-      icon: Icon(
-        isSelected ? selectedIcon : unselectedIcon,
-        size: 30,
-        color: isSelected
-            ? context.colors.primary
-            : context.colors.onSurfaceVariant,
+    return InkResponse(
+      onTap: onTap,
+      radius: 32,
+      highlightColor: Colors.transparent,
+      splashColor: Colors.white24,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isSelected ? selectedIcon : unselectedIcon,
+            size: 28,
+            color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.6),
+          ),
+          const SizedBox(height: 5),
+          // Yellow dot under the selected tab
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: isSelected ? 6 : 0,
+            height: 6,
+            decoration: const BoxDecoration(
+              color: CommonBottomNavBar.brandYellow,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ],
       ),
     );
   }

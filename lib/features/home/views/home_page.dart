@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:kaj_ache/features/home/views/widgets/banner_slider.dart';
 import 'package:kaj_ache/features/home/views/widgets/category_grid.dart';
+import 'package:kaj_ache/features/home/views/widgets/section_header.dart';
 import 'package:kaj_ache/features/home/views/widgets/vehicle_strip.dart';
 
 import '../../../app/routes/app_routes.dart';
@@ -72,35 +73,43 @@ class HomePage extends GetView<HomeController> {
 
                   const SizedBox(height: 2),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          TKeys.categories.tr,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: controller.openAllServices,
-                        child: Text(
-                          TKeys.seeAll.tr,
-                          style: TextStyle(color: colorScheme.primary),
-                        ),
-                      ),
-                    ],
-                  ),
-
-
+                  SectionHeader(title: TKeys.categories.tr),
+                  const SizedBox(height: 8),
 
                   CategoryGrid(
                     categories: controller.categories,
                     isLoading: controller.isLoading.value,
                     onCategoryTap: controller.onCategoryTap,
+                    showAll: controller.showAllCategories.value,
                   ),
+
+                  // Centred under the grid: expands it past its first two
+                  // rows. Hidden when every category already fits in two rows.
+                  if (CategoryGrid.hasMoreThanCollapsed(
+                    context,
+                    controller.categories.length,
+                  ))
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: controller.toggleCategories,
+                        iconAlignment: IconAlignment.end,
+                        icon: Icon(
+                          controller.showAllCategories.value
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
+                          color: colorScheme.primary,
+                        ),
+                        label: Text(
+                          controller.showAllCategories.value
+                              ? TKeys.showLess.tr
+                              : TKeys.seeAll.tr,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
 
                   // ── Vehicle rental (van, truck, ambulance) ──────────────
                   VehicleStrip(
@@ -124,23 +133,18 @@ class HomePage extends GetView<HomeController> {
                     if (controller.instantServices.isEmpty) {
                       return _HomeSectionEmpty(colorScheme: colorScheme, theme: theme);
                     }
-                    return SizedBox(
-                      height: 180,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: controller.instantServices.length,
-                        itemBuilder: (_, i) {
-                          final item = controller.instantServices[i];
-                          return _HomeJobTile(
+                    return _HomeJobRow(
+                      children: [
+                        for (final item in controller.instantServices)
+                          _HomeJobTile(
                             title: item.title,
                             subtitle: item.priceRangeLabel,
                             image: MediaUrlHelper.resolve(item.image),
                             onTap: () => Get.toNamed(AppRoutes.myInstantServiceDetails, arguments: item.id),
                             colorScheme: colorScheme,
                             theme: theme,
-                          );
-                        },
-                      ),
+                          ),
+                      ],
                     );
                   }),
 
@@ -158,14 +162,10 @@ class HomePage extends GetView<HomeController> {
                     if (controller.recruitmentPosts.isEmpty) {
                       return _HomeSectionEmpty(colorScheme: colorScheme, theme: theme);
                     }
-                    return SizedBox(
-                      height: 180,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: controller.recruitmentPosts.length,
-                        itemBuilder: (_, i) {
-                          final item = controller.recruitmentPosts[i];
-                          return _HomeJobTile(
+                    return _HomeJobRow(
+                      children: [
+                        for (final item in controller.recruitmentPosts)
+                          _HomeJobTile(
                             title: item.title,
                             subtitle: [formatTaka(item.salary), if (item.category.isNotEmpty) item.category]
                                 .join(' • '),
@@ -173,35 +173,18 @@ class HomePage extends GetView<HomeController> {
                             onTap: () => Get.toNamed(AppRoutes.myRecruitmentRequestDetails, arguments: item.id),
                             colorScheme: colorScheme,
                             theme: theme,
-                          );
-                        },
-                      ),
+                          ),
+                      ],
                     );
                   }),
                   ],
                   const SizedBox(height: 8),
                   AdBanner(position: 'home_middle',padding: EdgeInsets.symmetric(vertical: 5),),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          TKeys.popularServices.tr,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: controller.openAllServices,
-                        child: Text(
-                          TKeys.seeAll.tr,
-                          style: TextStyle(color: colorScheme.primary),
-                        ),
-                      ),
-                    ],
+                  SectionHeader(
+                    title: TKeys.popularServices.tr,
+                    actionLabel: TKeys.seeAll.tr,
+                    onAction: controller.openAllServices,
                   ),
                   const SizedBox(height: 8),
                   PopularServicesList(
@@ -230,12 +213,11 @@ class _HomeSection extends StatelessWidget {
       required this.onSeeAll, required this.theme, required this.colorScheme});
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-    Expanded(child: Text(title, style: theme.textTheme.titleSmall?.copyWith(
-        fontWeight: FontWeight.bold, color: colorScheme.onSurface))),
-    TextButton(onPressed: onSeeAll, child: Text(TKeys.seeAll.tr,
-        style: theme.textTheme.labelMedium?.copyWith(color: colorScheme.primary))),
-  ]);
+  Widget build(BuildContext context) => SectionHeader(
+        title: title,
+        actionLabel: TKeys.seeAll.tr,
+        onAction: onSeeAll,
+      );
 }
 
 class _HomeJobTile extends StatelessWidget {
@@ -255,9 +237,9 @@ class _HomeJobTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
+    // No fixed height: the card ends right under its price line
     child: Container(
       width: 160,
-      height: 150,
       margin: const EdgeInsets.only(right: 10),
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
@@ -266,8 +248,8 @@ class _HomeJobTile extends StatelessWidget {
         border: Border.all(color: colorScheme.borderColor),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.start,
         children: [
 
             // Fills the tile's inner width (160 - 2x6 padding) at ~16:10
@@ -288,6 +270,23 @@ class _HomeJobTile extends StatelessWidget {
               color: colorScheme.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
       ),
+    ),
+  );
+}
+
+/// A sideways-scrolling row of [_HomeJobTile]s, exactly as tall as the
+/// cards (a fixed-height list stretched them and left a gap at the bottom).
+class _HomeJobRow extends StatelessWidget {
+  final List<Widget> children;
+
+  const _HomeJobRow({required this.children});
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
     ),
   );
 }

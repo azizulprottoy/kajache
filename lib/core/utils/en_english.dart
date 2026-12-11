@@ -28,6 +28,7 @@ const Map<String, String> enUS = {
   TKeys.submit:            'Submit',
   TKeys.search:            'Search',
   TKeys.seeAll:            'See All',
+  TKeys.showLess:          'Show Less',
   TKeys.district:            'District',
   TKeys.area:                'Area',
   TKeys.selectDistrict:      'Select district',
@@ -146,6 +147,12 @@ const Map<String, String> enUS = {
   TKeys.notifications:     'Notifications',
   TKeys.markAllRead:       'Mark All as Read',
   TKeys.noNotifications:   'No notifications yet',
+  TKeys.noNotificationsHint: 'Updates about your bookings, bids and messages will show up here.',
+  TKeys.notificationsLoadFailed: 'Could not load notifications',
+  TKeys.timeJustNow:       'Just now',
+  TKeys.timeMinutesAgo:    '@nm ago',
+  TKeys.timeHoursAgo:      '@nh ago',
+  TKeys.timeDaysAgo:       '@nd ago',
 
   // Profile
   TKeys.profile:           'Profile',
