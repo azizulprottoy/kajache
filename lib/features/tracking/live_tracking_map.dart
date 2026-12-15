@@ -86,7 +86,7 @@ class _CustomerTrackingMapState extends State<CustomerTrackingMap> {
           ),
           children: [
             TileLayer(
-              urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.kajache.app',
             ),
             MarkerLayer(markers: [
@@ -290,7 +290,7 @@ class _TechnicianTrackingMapState extends State<TechnicianTrackingMap> {
           options: MapOptions(initialCenter: customerPin, initialZoom: 14, interactionOptions: const InteractionOptions(flags: InteractiveFlag.all)),
           children: [
             TileLayer(
-              urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.kajache.app',
             ),
             MarkerLayer(markers: [
@@ -489,7 +489,7 @@ class BiddersMapPage extends StatelessWidget {
                 options: MapOptions(initialCenter: center, initialZoom: 13, interactionOptions: const InteractionOptions(flags: InteractiveFlag.all)),
                 children: [
                   TileLayer(
-                    urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.kajache.app',
                   ),
                   MarkerLayer(markers: markers),

@@ -25,12 +25,12 @@ class AppUpdateService {
   static const _dismissedKey = 'update_prompt_dismissed';
   static const _remindAfter = Duration(days: 1);
 
-  // Once per app launch, however often the main page is rebuilt
-  static bool _checked = false;
-
+  /// Re-run on every app open/resume, not just once per launch: a forced
+  /// update must keep blocking the app until the build actually matches,
+  /// and an optional one should re-offer once its day-long snooze expires.
   static Future<void> checkForUpdate() async {
-    if (_checked || kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
-    _checked = true;
+    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
+    if (Get.isDialogOpen ?? false) return;
 
     try {
       final res = await ApiClient.instance.get(ApiEndpoints.appVersion);

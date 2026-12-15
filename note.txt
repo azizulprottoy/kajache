@@ -1,12 +1,6 @@
 tasks remaining ,
-1. add coupons                           -done
-2. add shimmers in all pages,             -done
-3. fix dark theme colors,                 -done
-4. advertisement
-5. payment gateway,                       -done
-6. complain                               -done
-7. chat with technician
-8. in app call
+
+
 9. reting review in one bottom sheet,
 10.location tracing with map
 11.payment gateway integration

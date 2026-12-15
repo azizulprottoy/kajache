@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import '../../../core/auth/auth_session.dart';
 import '../../../core/network/api_client.dart';
@@ -6,7 +7,7 @@ import '../../../core/update/app_update_service.dart';
 import '../../auth/controllers/login_controller.dart';
 import '../../auth/controllers/register_controller.dart';
 
-class MainController extends GetxController {
+class MainController extends GetxController with WidgetsBindingObserver {
   final _localStorage = Get.find<LocalStorageService>();
 
   final RxInt currentIndex = 1.obs;
@@ -44,8 +45,24 @@ class MainController extends GetxController {
   @override
   void onReady() {
     super.onReady();
+    WidgetsBinding.instance.addObserver(this);
     // Once the home screen is up: "new version available" popup if needed
     AppUpdateService.checkForUpdate();
+  }
+
+  @override
+  void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.onClose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Re-check whenever the app comes back to the foreground, so the popup
+    // keeps reappearing until the installed build actually matches.
+    if (state == AppLifecycleState.resumed) {
+      AppUpdateService.checkForUpdate();
+    }
   }
 
   Future<void> _cacheUserAvatar() async {
