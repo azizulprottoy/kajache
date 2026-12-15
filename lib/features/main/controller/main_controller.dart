@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../../../core/auth/auth_session.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/local_storage_service.dart';
+import '../../../core/update/app_update_service.dart';
 import '../../auth/controllers/login_controller.dart';
 import '../../auth/controllers/register_controller.dart';
 
@@ -38,6 +39,13 @@ class MainController extends GetxController {
     }
 
     _cacheUserAvatar();
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    // Once the home screen is up: "new version available" popup if needed
+    AppUpdateService.checkForUpdate();
   }
 
   Future<void> _cacheUserAvatar() async {

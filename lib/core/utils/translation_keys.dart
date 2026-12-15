@@ -644,4 +644,13 @@ class TKeys {
   static const chooseFromFiles          = 'choose_from_files';
   static const cameraPermissionDenied   = 'camera_permission_denied';
   static const imagePickFailed          = 'image_pick_failed';
+
+  // App update popup
+  static const updateAvailableTitle            = 'update_available_title';
+  static const updateAvailableMessage          = 'update_available_message';
+  static const updateAvailableMessageNoVersion = 'update_available_message_no_version';
+  static const updateRequiredTitle             = 'update_required_title';
+  static const updateRequiredMessage           = 'update_required_message';
+  static const updateNow                       = 'update_now';
+  static const later                           = 'later';
 }

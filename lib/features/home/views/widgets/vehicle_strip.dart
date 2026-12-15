@@ -34,43 +34,31 @@ class VehicleStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     if (services.isEmpty) return const SizedBox.shrink();
 
-    // Card colours from the theme, so the section follows light/dark mode
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      padding: const EdgeInsets.fromLTRB(12, 14, 0, 12),
-      decoration: BoxDecoration(
-        color: context.customColors.cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.colors.borderColor),
-      ),
+    // No wrapping card: the section sits straight on the page, like the
+    // other home sections.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: SectionHeader(title: TKeys.vehiclesTitle.tr),
-          ),
+          SectionHeader(title: TKeys.vehiclesTitle.tr),
           const SizedBox(height: 12),
           // Three compact cards side by side (van, truck, ambulance), so all
           // of them are visible without scrolling.
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
-              itemCount: services.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                mainAxisExtent: _VehicleCard.height,
-              ),
-              itemBuilder: (_, i) => _VehicleCard(
-                service: services[i],
-                onTap: () => onServiceTap(services[i]),
-              ),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            itemCount: services.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              mainAxisExtent: _VehicleCard.height,
+            ),
+            itemBuilder: (_, i) => _VehicleCard(
+              service: services[i],
+              onTap: () => onServiceTap(services[i]),
             ),
           ),
         ],

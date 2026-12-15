@@ -643,4 +643,13 @@ const Map<String, String> bnBD = {
   TKeys.chooseFromFiles:        'ফাইল থেকে বেছে নিন',
   TKeys.cameraPermissionDenied: 'ক্যামেরার অনুমতি বন্ধ আছে। ছবি তুলতে সেটিংসে অনুমতি দিন।',
   TKeys.imagePickFailed:        'ছবিটি খোলা যায়নি। অন্য একটি ছবি চেষ্টা করুন।',
+
+  // App update popup
+  TKeys.updateAvailableTitle:            'নতুন সংস্করণ এসেছে',
+  TKeys.updateAvailableMessage:          'কাজ আছে @version সংস্করণ এসেছে। নতুন ফিচার ও সমাধান পেতে এখনই আপডেট করুন।',
+  TKeys.updateAvailableMessageNoVersion: 'কাজ আছে-এর নতুন সংস্করণ এসেছে। নতুন ফিচার ও সমাধান পেতে এখনই আপডেট করুন।',
+  TKeys.updateRequiredTitle:             'আপডেট প্রয়োজন',
+  TKeys.updateRequiredMessage:           'কাজ আছে-এর এই সংস্করণটি আর সমর্থিত নয়। অ্যাপটি ব্যবহার চালিয়ে যেতে অনুগ্রহ করে আপডেট করুন।',
+  TKeys.updateNow:                       'এখনই আপডেট করুন',
+  TKeys.later:                           'পরে',
 };

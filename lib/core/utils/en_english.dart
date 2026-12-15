@@ -641,4 +641,13 @@ const Map<String, String> enUS = {
   TKeys.chooseFromFiles:        'Choose from files',
   TKeys.cameraPermissionDenied: 'Camera access is off. Allow it in Settings to take a picture.',
   TKeys.imagePickFailed:        'That image could not be opened. Please try another one.',
+
+  // App update popup
+  TKeys.updateAvailableTitle:            'New version available',
+  TKeys.updateAvailableMessage:          'Kaj Ache @version is available. Update now to get the latest features and fixes.',
+  TKeys.updateAvailableMessageNoVersion: 'A new version of Kaj Ache is available. Update now to get the latest features and fixes.',
+  TKeys.updateRequiredTitle:             'Update required',
+  TKeys.updateRequiredMessage:           'This version of Kaj Ache is no longer supported. Please update to keep using the app.',
+  TKeys.updateNow:                       'Update now',
+  TKeys.later:                           'Later',
 };

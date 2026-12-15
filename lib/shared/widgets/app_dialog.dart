@@ -23,6 +23,10 @@ class AppDialog extends StatelessWidget {
   /// for destructive confirmations (delete, logout, cancel booking, ...).
   final bool destructive;
 
+  /// Shows the top-right close (x) button. Off for popups that must not be
+  /// dismissed, such as a required app update.
+  final bool showClose;
+
   const AppDialog({
     super.key,
     this.type = AppDialogType.success,
@@ -34,6 +38,7 @@ class AppDialog extends StatelessWidget {
     this.yesText,
     this.noText,
     this.destructive = false,
+    this.showClose = true,
   });
 
   Color get _accentColor {
@@ -155,7 +160,7 @@ class AppDialog extends StatelessWidget {
                 ],
               ),
             ),
-            Positioned(
+            if (showClose) Positioned(
               top: 0,
               right: 0,
               child: InkWell(

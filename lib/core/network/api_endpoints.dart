@@ -40,6 +40,9 @@ class ApiEndpoints {
   // Social Media
   static const String socialMedia = '/socialMedia';
 
+  // App version (update popup)
+  static const String appVersion = '/app-version';
+
   // Banner
   static const String banner = '/banner';
   static const String advertisements = '/advertisement';

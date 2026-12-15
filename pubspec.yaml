@@ -4,7 +4,7 @@ description: "kaj ache! kaj ache . ."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 
-version: 1.0.8+8
+version: 1.0.9+9
 
 environment:
   sdk: ^3.9.2
@@ -54,6 +54,7 @@ dependencies:
   google_sign_in: ^7.2.0
   file_picker: ^10.3.10
   flutter_image_compress: ^2.5.1
+  package_info_plus: ^9.0.1   # build number for the update popup
 dev_dependencies:
   flutter_test:
     sdk: flutter
