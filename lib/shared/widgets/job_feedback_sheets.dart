@@ -166,7 +166,8 @@ class JobReviewSheet extends StatefulWidget {
 
 class _JobReviewSheetState extends State<JobReviewSheet> {
   final _commentController = TextEditingController();
-  int _rating = 5;
+  // No preselected stars: the customer must choose (API needs 1-5)
+  int _rating = 0;
 
   @override
   void dispose() {
@@ -176,6 +177,10 @@ class _JobReviewSheetState extends State<JobReviewSheet> {
 
   Future<void> _submit() async {
     if (widget.isSubmitting.value) return;
+    if (_rating == 0) {
+      AppServices.showWarning(TKeys.pickStarRating.tr, title: TKeys.warning.tr);
+      return;
+    }
     final success = await widget.onSubmit(_rating, _commentController.text.trim());
     if (!success || !mounted) return;
     Navigator.of(context).pop();

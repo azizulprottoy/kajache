@@ -635,8 +635,9 @@ class _CombinedFeedbackSheetState extends State<_CombinedFeedbackSheet> {
   final _formKey = GlobalKey<FormState>();
   final _serviceReviewController = TextEditingController();
   final _techCommentController = TextEditingController();
-  int _serviceRating = 5;
-  int _techRating = 5;
+  // No preselected stars: the customer must choose (API needs 1-5)
+  int _serviceRating = 0;
+  int _techRating = 0;
 
   @override
   void dispose() {
@@ -647,6 +648,11 @@ class _CombinedFeedbackSheetState extends State<_CombinedFeedbackSheet> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if ((widget.needsServiceReview && _serviceRating == 0) ||
+        (widget.needsTechRating && _techRating == 0)) {
+      AppServices.showWarning(TKeys.pickStarRating.tr, title: TKeys.warning.tr);
+      return;
+    }
 
     bool success = true;
 

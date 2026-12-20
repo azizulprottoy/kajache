@@ -707,4 +707,7 @@ const Map<String, String> bnBD = {
   TKeys.backSideFile:                         'পেছনের ছবি',
   TKeys.submitDocument:                       'ডকুমেন্ট জমা দিন',
   TKeys.resubmitDocument:                     'আবার জমা দিন',
+
+  TKeys.pickStarRating:                  'অনুগ্রহ করে একটি স্টার রেটিং দিন (১ থেকে ৫)।',
+  TKeys.commentPendingApproval:          'আপনার মন্তব্য জমা হয়েছে। অনুমোদনের পর এটি দেখা যাবে।',
 };

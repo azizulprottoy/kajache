@@ -705,4 +705,7 @@ const Map<String, String> enUS = {
   TKeys.backSideFile:                         'Back side photo',
   TKeys.submitDocument:                       'Submit document',
   TKeys.resubmitDocument:                     'Re-submit document',
+
+  TKeys.pickStarRating:                  'Please choose a star rating (1 to 5).',
+  TKeys.commentPendingApproval:          'Your comment was submitted and will appear once it is approved.',
 };

@@ -30,9 +30,12 @@ class CommentModel {
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString())
           : null,
+      // Moderated-out replies (pending / rejected) are never shown
       replies: json['replies'] is List
           ? (json['replies'] as List)
+              .whereType<Map>()
               .map((e) => ReplyModel.fromJson(Map<String, dynamic>.from(e)))
+              .where((r) => r.status != 'pending' && r.status != 'rejected')
               .toList()
           : const [],
     );

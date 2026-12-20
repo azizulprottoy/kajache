@@ -234,9 +234,14 @@ class ServiceDetailsController extends GetxController {
         propic: userPropic ?? Get.find<LocalStorageService>().read<String>('user_avatar'),
         comment: text,
       );
-      comments.insert(0, newComment);
       commentInputController.clear();
-      AppServices.showSuccess(TKeys.commentPosted.tr, title: TKeys.success.tr);
+      // With moderation on, a new comment comes back pending: don't list it yet
+      if (newComment.status == 'approved') {
+        comments.insert(0, newComment);
+        AppServices.showSuccess(TKeys.commentPosted.tr, title: TKeys.success.tr);
+      } else {
+        AppServices.showInfo(TKeys.commentPendingApproval.tr);
+      }
     } catch (e) {
       AppServices.showApiError(e);
     } finally {

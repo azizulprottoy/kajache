@@ -47,6 +47,7 @@ class ServiceDetailsRepository {
     final payload = Map<String, dynamic>.from(response.data);
     final List listData = payload['data'] as List? ?? [];
     return listData
+        .where(_isApproved)
         .map((item) => CommentModel.fromJson(Map<String, dynamic>.from(item)))
         .toList();
   }
@@ -65,6 +66,7 @@ class ServiceDetailsRepository {
     final payload = Map<String, dynamic>.from(response.data);
     final List listData = payload['data'] as List? ?? [];
     return listData
+        .where(_isApproved)
         .map((item) => ReviewModel.fromJson(Map<String, dynamic>.from(item)))
         .toList();
   }
@@ -200,6 +202,13 @@ class ServiceDetailsRepository {
     return ProviderBidModel.fromJson(
       Map<String, dynamic>.from(payload['data']),
     );
+  }
+
+  /// Moderated-out items (pending / rejected) are never shown. The API
+  /// already filters them; this covers older servers too.
+  static bool _isApproved(dynamic item) {
+    final status = item is Map ? item['status']?.toString() : null;
+    return status != 'pending' && status != 'rejected';
   }
 }
 

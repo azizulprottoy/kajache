@@ -711,4 +711,8 @@ class TKeys {
   static const backSideFile                    = 'back_side_file';
   static const submitDocument                  = 'submit_document';
   static const resubmitDocument                = 'resubmit_document';
+
+  // ── Reviews / comments ──────────────────────────────────────────────────────
+  static const pickStarRating                  = 'pick_star_rating';
+  static const commentPendingApproval          = 'comment_pending_approval';
 }
