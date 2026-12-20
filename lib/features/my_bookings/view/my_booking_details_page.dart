@@ -34,8 +34,36 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
 
         final status = booking.status.trim().toLowerCase();
         final showCancel = status == 'bid_selected';
+        final showCancelRequest = controller.canCancelRequest;
         final showChat = controller.selectedBidId != null &&
             ['bid_selected', 'in_progress', 'completed'].contains(status);
+
+        if (showCancelRequest) {
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Obx(() => OutlinedButton.icon(
+                    onPressed: controller.isCancellingRequest.value
+                        ? null
+                        : controller.cancelRequest,
+                    icon: controller.isCancellingRequest.value
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.cancel_outlined, size: 18),
+                    label: Text(TKeys.cancelRequest.tr),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colorScheme.error,
+                      side: BorderSide(color: colorScheme.error),
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                  )),
+            ),
+          );
+        }
 
         if (!showCancel && !showChat) return const SizedBox.shrink();
 
@@ -116,6 +144,15 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
               if (controller.isDraft) ...[
                 const SizedBox(height: 14),
                 _DraftBanner(controller: controller, fee: booking.systemFee),
+              ],
+
+              if (booking.systemFeeRefunded) ...[
+                const SizedBox(height: 14),
+                _RefundedBanner(
+                  amount: booking.refundAmount > 0
+                      ? booking.refundAmount
+                      : booking.systemFee,
+                ),
               ],
 
               if (controller.isPaymentDue) ...[
@@ -436,6 +473,45 @@ class _DraftBanner extends StatelessWidget {
                   icon: const Icon(Icons.publish_outlined),
                   label: Text('${TKeys.placeOnline.tr} (৳$fee)'),
                 )),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The bid placement fee went back to the wallet (pre-bid cancel or refund).
+class _RefundedBanner extends StatelessWidget {
+  final int amount;
+
+  const _RefundedBanner({required this.amount});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF10B981).withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+            color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.check_circle_outline,
+              color: Color(0xFF059669), size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              TKeys.systemFeeRefundedMsg.trParams({'amount': '$amount'}),
+              style:
+                  theme.textTheme.bodySmall?.copyWith(color: colors.onSurface),
+            ),
           ),
         ],
       ),

@@ -653,4 +653,62 @@ class TKeys {
   static const updateRequiredMessage           = 'update_required_message';
   static const updateNow                       = 'update_now';
   static const later                           = 'later';
+
+  // ── Technician services picker ──────────────────────────────────────────────
+  static const servicesYouProvide              = 'services_you_provide';
+  static const servicesYouProvideHint          = 'services_you_provide_hint';
+  static const myCategoryServices              = 'my_category_services';
+  static const allServicesScope                = 'all_services_scope';
+  static const noMatchingServices              = 'no_matching_services';
+  static const servicesSelectedCount           = 'services_selected_count';
+
+  // ── Booking system fee / refund ─────────────────────────────────────────────
+  static const walletAccount                   = 'wallet_account';
+  static const walletAvailableBalance          = 'wallet_available_balance';
+  static const checkingBalance                 = 'checking_balance';
+  static const lowBalance                      = 'low_balance';
+  static const instantLabel                    = 'instant_label';
+  static const publishYourRequest              = 'publish_your_request';
+  static const systemFeeDialogInfo             = 'system_fee_dialog_info';
+  static const refundGuarantee                 = 'refund_guarantee';
+  static const cancelRequest                   = 'cancel_request';
+  static const cancelRequestTitle              = 'cancel_request_title';
+  static const cancelRefundNote                = 'cancel_refund_note';
+  static const actionCannotBeUndone            = 'action_cannot_be_undone';
+  static const yesCancelIt                     = 'yes_cancel_it';
+  static const keepIt                          = 'keep_it';
+  static const requestCancelled                = 'request_cancelled';
+  static const systemFeeRefundedMsg            = 'system_fee_refunded_msg';
+  static const markCashReceivedAmount          = 'mark_cash_received_amount';
+  static const confirmCashReceivedMsg          = 'confirm_cash_received_msg';
+  static const amountToCollect                 = 'amount_to_collect';
+
+  // ── Technician verification & subscription ──────────────────────────────────
+  static const verifyAndPlan                   = 'verify_and_plan';
+  static const verifyAndPlanSubtitle           = 'verify_and_plan_subtitle';
+  static const selectDocumentFile              = 'select_document_file';
+  static const documentRequired                = 'document_required';
+  static const documentSubmitted               = 'document_submitted';
+  static const subscribeToPlan                 = 'subscribe_to_plan';
+  static const subscriptionPayInfo             = 'subscription_pay_info';
+  static const planActivated                   = 'plan_activated';
+  static const monthlySubscription             = 'monthly_subscription';
+  static const subscriptionActiveTitle         = 'subscription_active_title';
+  static const subscriptionRequiredTitle       = 'subscription_required_title';
+  static const subscriptionActiveInfo          = 'subscription_active_info';
+  static const subscriptionInactiveInfo        = 'subscription_inactive_info';
+  static const planDays                        = 'plan_days';
+  static const activating                      = 'activating';
+  static const extendPlan                      = 'extend_plan';
+  static const activatePlan                    = 'activate_plan';
+  static const verificationDocuments           = 'verification_documents';
+  static const submitDocumentsTitle            = 'submit_documents_title';
+  static const verifiedOnlyBidInfo             = 'verified_only_bid_info';
+  static const noDocumentsRequired             = 'no_documents_required';
+  static const adminNote                       = 'admin_note';
+  static const documentNumber                  = 'document_number';
+  static const frontMainFile                   = 'front_main_file';
+  static const backSideFile                    = 'back_side_file';
+  static const submitDocument                  = 'submit_document';
+  static const resubmitDocument                = 'resubmit_document';
 }

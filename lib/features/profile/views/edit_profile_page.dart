@@ -117,17 +117,24 @@ class EditProfilePage extends GetView<ProfileController> {
                       onSelected: controller.onDistrictSelected,
                     ),
                     const SizedBox(height: 14),
-                    SearchableDropdownField(
-                      label: TKeys.area.tr,
-                      icon: Icons.location_city_outlined,
-                      value: controller.selectedArea.value,
-                      items: controller.currentAreas,
-                      enabled: controller.selectedDistrict.value != null,
-                      hint: controller.selectedDistrict.value == null
-                          ? TKeys.selectDistrictFirst.tr
-                          : TKeys.selectArea.tr,
-                      onSelected: controller.onAreaSelected,
-                    ),
+                    if (controller.useAreaTextField)
+                      ProfileField(
+                        controller: controller.areaController,
+                        label: TKeys.area.tr,
+                        icon: Icons.location_city_outlined,
+                      )
+                    else
+                      SearchableDropdownField(
+                        label: TKeys.area.tr,
+                        icon: Icons.location_city_outlined,
+                        value: controller.selectedArea.value,
+                        items: controller.currentAreas,
+                        enabled: controller.selectedDistrict.value != null,
+                        hint: controller.selectedDistrict.value == null
+                            ? TKeys.selectDistrictFirst.tr
+                            : TKeys.selectArea.tr,
+                        onSelected: controller.onAreaSelected,
+                      ),
                     const SizedBox(height: 14),
                     ProfileField(
                       controller: controller.addressController,
@@ -155,6 +162,8 @@ class EditProfilePage extends GetView<ProfileController> {
                             : TKeys.serviceCategory.tr,
                         onSelected: controller.onCategorySelected,
                       ),
+                      const SizedBox(height: 14),
+                      const _ServicesPicker(),
                       const SizedBox(height: 14),
                       ProfileField(
                         controller: controller.experienceController,
@@ -196,5 +205,145 @@ class EditProfilePage extends GetView<ProfileController> {
         ),
       ),
     );
+  }
+}
+
+/// Services the technician provides: searchable chips, narrowed to the
+/// chosen category unless "All" is picked. Mirrors the web profile form.
+class _ServicesPicker extends GetView<ProfileController> {
+  const _ServicesPicker();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Obx(() {
+      final visible = controller.visibleServices;
+      final selected = controller.selectedServiceIds;
+      final hasCategory = controller.selectedCategory.value != null;
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHighest.withOpacity(0.35),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: colorScheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        TKeys.servicesYouProvide.tr,
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        TKeys.servicesYouProvideHint.tr,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primary.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    TKeys.servicesSelectedCount.trParams({
+                      'count': '${selected.length}',
+                    }),
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              onChanged: (v) => controller.serviceSearch.value = v,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: TKeys.searchServices.tr,
+                prefixIcon: const Icon(Icons.search, size: 20),
+                filled: true,
+                fillColor: colorScheme.surface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            if (hasCategory) ...[
+              const SizedBox(height: 10),
+              SegmentedButton<bool>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: false,
+                    label: Text(TKeys.myCategoryServices.tr),
+                  ),
+                  ButtonSegment(
+                    value: true,
+                    label: Text(TKeys.allServicesScope.tr),
+                  ),
+                ],
+                selected: {controller.showAllServices.value},
+                onSelectionChanged: (v) =>
+                    controller.showAllServices.value = v.first,
+              ),
+            ],
+            const SizedBox(height: 12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 240),
+              child: visible.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        TKeys.noMatchingServices.tr,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    )
+                  : SingleChildScrollView(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: visible.map((service) {
+                          final isSelected = selected.contains(service.id);
+                          return FilterChip(
+                            label: Text(controller.serviceLabel(service)),
+                            selected: isSelected,
+                            onSelected: (_) =>
+                                controller.toggleService(service.id),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }

@@ -10,8 +10,12 @@ class AppConstants {
     static const String baseUrl = 'https://kpi.kajache.com/api/v1';
 
   // ── Web pages ───────────────────────────────────────────────────────────────
-  static const String termsUrl   = 'https://kajache.com/terms';
-  static const String privacyUrl = 'https://kajache.com/privacy';
+  // Website paths match these slugs: kajache.com/terms-and-conditions
+  static const String termsUrl   = 'https://kajache.com/terms-and-conditions';
+  static const String privacyUrl = 'https://kajache.com/privacy-policy';
+  // Legal page slugs (GET /legal-pages/public/:slug), seeded by the API
+  static const String termsSlug   = 'terms-and-conditions';
+  static const String privacySlug = 'privacy-policy';
 
   // ── User Roles ──────────────────────────────────────────────────────────────
   static const String roleCustomer = 'customer';

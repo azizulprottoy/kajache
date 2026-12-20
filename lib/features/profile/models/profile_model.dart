@@ -77,6 +77,17 @@ class ProfileModel {
     return '';
   }
 
+  /// Services the technician picked; entries may be ids or populated objects.
+  List<String> get serviceIds {
+    final raw = detail['serviceIds'];
+    if (raw is! List) return [];
+    return raw
+        .map((e) => e is Map ? e['_id']?.toString() ?? '' : e.toString())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+  }
+
   List<String> get skills =>
       (detail['skills'] as List?)?.map((e) => e.toString()).toList() ?? [];
 
@@ -84,6 +95,8 @@ class ProfileModel {
   int get totalJobsCompleted => detail['totalJobsCompleted'] ?? 0;
 
   // ── Buyer ──
+  num get walletBalance =>
+      num.tryParse(detail['walletBalance']?.toString() ?? '') ?? 0;
   num get totalSpent => detail['totalSpent'] ?? 0;
   int get jobPostCount => detail['jobPostCount'] ?? 0;
   num get trustScore => detail['trustScore'] ?? 0;

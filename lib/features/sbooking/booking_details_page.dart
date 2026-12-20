@@ -117,8 +117,37 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                 ),
               ],
 
-              // Technician cancel bid — only when bid_selected
-              if (booking.status == 'bid_selected') ...[
+              // What the customer owes the selected technician (web parity)
+              if (booking.isMyBidSelected &&
+                  ['bid_selected', 'in_progress']
+                      .contains(booking.status.trim().toLowerCase())) ...[
+                const SizedBox(height: 20),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.green.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.green.shade300),
+                  ),
+                  child: Row(children: [
+                    Icon(Icons.payments_outlined,
+                        color: Colors.green.shade700, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        TKeys.amountToCollect
+                            .trParams({'amount': '${booking.amountDue}'}),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ]),
+                ),
+              ],
+
+              // Technician cancel bid — only the selected technician, when bid_selected
+              if (booking.status == 'bid_selected' && booking.isMyBidSelected) ...[
                 const SizedBox(height: 20),
                 Obx(() => SizedBox(
                   width: double.infinity,
@@ -199,7 +228,8 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
               ],
 
               // Mark cash received button (technician)
-              if (booking.paymentMethod == 'cash' &&
+              if (booking.isMyBidSelected &&
+                  booking.paymentMethod == 'cash' &&
                   !booking.cashReceived &&
                   (booking.status == 'completed' || booking.status == 'in_progress')) ...[
                 const SizedBox(height: 20),
@@ -208,7 +238,16 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                   child: FilledButton.icon(
                     onPressed: controller.isMarkingCash.value
                         ? null
-                        : () => controller.markCashReceived(),
+                        : () async {
+                            final ok = await AppServices.showConfirm(
+                              title: TKeys.markCashReceived.tr,
+                              message: TKeys.confirmCashReceivedMsg.trParams(
+                                  {'amount': '${booking.amountDue}'}),
+                              confirmText: TKeys.confirm.tr,
+                              cancelText: TKeys.cancel.tr,
+                            );
+                            if (ok == true) await controller.markCashReceived();
+                          },
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.orange.shade600,
                       minimumSize: const Size.fromHeight(52),
@@ -221,7 +260,8 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.payments_outlined),
-                    label: Text(TKeys.markCashReceived.tr),
+                    label: Text(TKeys.markCashReceivedAmount
+                        .trParams({'amount': '${booking.amountDue}'})),
                   ),
                 )),
               ],

@@ -134,6 +134,11 @@ class AvailableBookingModel {
   final double? locationLat;
   final double? locationLng;
   final String? selectedBidRef; // _id of the selected bid from backend
+  // Bid placement fee state; refunded to the wallet on a pre-bid cancel
+  final bool systemFeePaid;
+  final bool systemFeeRefunded;
+  final int refundAmount;
+  final String cancellationReason;
 
   AvailableBookingModel({
     required this.id,
@@ -172,6 +177,10 @@ class AvailableBookingModel {
     this.locationLat,
     this.locationLng,
     this.selectedBidRef,
+    this.systemFeePaid = false,
+    this.systemFeeRefunded = false,
+    this.refundAmount = 0,
+    this.cancellationReason = '',
   });
 
   factory AvailableBookingModel.fromJson(Map<String, dynamic> json) {
@@ -282,6 +291,11 @@ class AvailableBookingModel {
       selectedBidRef: json['selectedBid'] is Map
           ? json['selectedBid']['_id']?.toString()
           : json['selectedBid']?.toString(),
+      systemFeePaid: json['systemFeePaid'] == true,
+      systemFeeRefunded: json['systemFeeRefunded'] == true,
+      refundAmount:
+          (num.tryParse(json['refundAmount']?.toString() ?? '') ?? 0).toInt(),
+      cancellationReason: json['cancellationReason']?.toString() ?? '',
     );
   }
 
@@ -317,11 +331,32 @@ class AvailableBookingModel {
       myBidMessage: bid.message,
       myBidStatus: bid.status,
       selectedBidRef: selectedBidRef,
+      systemFeePaid: systemFeePaid,
+      systemFeeRefunded: systemFeeRefunded,
+      refundAmount: refundAmount,
+      cancellationReason: cancellationReason,
     );
   }
 
   /// Whether any provider has already bid on this job.
   bool get hasBids => bidsCount > 0;
+
+  /// Same rule as the web and API: draft or open, and nobody has bid yet.
+  bool get canCustomerCancel {
+    final s = status.trim().toLowerCase();
+    return (s == 'draft' || s == 'bidding_open') &&
+        bids.isEmpty &&
+        bidsCount == 0;
+  }
+
+  /// The viewing technician's bid is the selected one.
+  bool get isMyBidSelected =>
+      (myBidId != null && myBidId!.isNotEmpty && myBidId == selectedBidRef) ||
+      myBidStatus?.trim().toLowerCase() == 'selected';
+
+  /// What the customer pays: platform (booking) fee + the selected bid.
+  int get amountDue =>
+      bookingFee + (selectedBid?.price ?? myBidPrice ?? 0);
 
   BookingBidModel? get selectedBid {
     if (selectedBidRef != null && selectedBidRef!.isNotEmpty) {

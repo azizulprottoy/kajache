@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../verification/verification_page.dart';
 
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/common_app_bar.dart';
@@ -203,6 +204,26 @@ class MyProfilePage extends GetView<ProfileController> {
                           ),
                         ],
                       ),
+                    if (controller.isServiceProvider) ...[
+                      const SizedBox(height: 16),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(color: colorScheme.outlineVariant),
+                        ),
+                        child: ListTile(
+                          leading: Icon(
+                            Icons.verified_user_outlined,
+                            color: colorScheme.primary,
+                          ),
+                          title: Text(TKeys.verifyAndPlan.tr),
+                          subtitle: Text(TKeys.verifyAndPlanSubtitle.tr),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Get.to(() => const VerificationPage()),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     SizedBox(
                       width: double.infinity,

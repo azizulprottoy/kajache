@@ -243,6 +243,29 @@ class MyBookingPage extends GetView<MyBookingController> {
                                   ),
                                 ],
                               ),
+
+                              if (booking.isDraft) ...[
+                                const SizedBox(height: 14),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: FilledButton.icon(
+                                    onPressed: () async {
+                                      await Get.toNamed(
+                                        AppRoutes.myBookingDetails,
+                                        arguments: {
+                                          'bookingId': booking.id,
+                                          'openSystemFee': true,
+                                        },
+                                      );
+                                      controller.fetchBookings();
+                                    },
+                                    icon: const Icon(Icons.publish_outlined),
+                                    label: Text(
+                                      '${TKeys.placeOnline.tr} (৳${booking.systemFee})',
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),

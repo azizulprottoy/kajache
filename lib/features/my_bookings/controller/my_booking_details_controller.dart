@@ -79,6 +79,7 @@ class MyBookingDetailsController extends GetxController {
   }
 
   String bookingId = '';
+  bool _openPaymentOnLoad = false;
 
   String get _paymentStatus =>
       booking.value?.paymentStatus.trim().toLowerCase() ?? '';
@@ -114,13 +115,17 @@ class MyBookingDetailsController extends GetxController {
       bookingId = arguments.trim();
     } else if (arguments is Map) {
       bookingId = arguments['bookingId']?.toString().trim() ?? '';
+      _openPaymentOnLoad = arguments['openSystemFee'] == true;
     }
 
     if (bookingId.isEmpty) {
       return;
     }
 
-    fetchBooking();
+    fetchBooking().then((_) {
+      // Opened from the list's "Place online" button
+      if (_openPaymentOnLoad && isDraft && !isClosed) publishDraft();
+    });
     _fetchPaymentMethods();
     _fetchGateways();
     _fetchCoupons();
@@ -302,6 +307,42 @@ class MyBookingDetailsController extends GetxController {
   }
 
   final isCancellingBid = false.obs;
+  final isCancellingRequest = false.obs;
+
+  bool get canCancelRequest => booking.value?.canCustomerCancel ?? false;
+
+  /// Cancels a draft / open request before any bids, like the web. The
+  /// server refunds a paid system fee to the wallet.
+  Future<void> cancelRequest() async {
+    final current = booking.value;
+    if (current == null || !canCancelRequest || isCancellingRequest.value) {
+      return;
+    }
+    final willRefund = current.systemFeePaid && !current.systemFeeRefunded;
+    final confirmed = await AppServices.showConfirm(
+      title: TKeys.cancelRequestTitle.tr,
+      message: willRefund
+          ? TKeys.cancelRefundNote.trParams({'fee': '${current.systemFee}'})
+          : TKeys.actionCannotBeUndone.tr,
+      confirmText: TKeys.yesCancelIt.tr,
+      cancelText: TKeys.keepIt.tr,
+      destructive: true,
+    );
+    if (confirmed != true) return;
+
+    isCancellingRequest.value = true;
+    try {
+      await repository.cancelBooking(bookingId,
+          reason: 'Cancelled by customer');
+      await fetchBooking();
+      AppServices.showSuccess(TKeys.requestCancelled.tr,
+          title: TKeys.success.tr);
+    } catch (e) {
+      AppServices.showApiError(e);
+    } finally {
+      if (!isClosed) isCancellingRequest.value = false;
+    }
+  }
 
   Future<bool> cancelBid({String reason = ''}) async {
     if (isCancellingBid.value) return false;

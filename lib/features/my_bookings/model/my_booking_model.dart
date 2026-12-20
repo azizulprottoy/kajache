@@ -13,6 +13,8 @@ class MyBookingModel {
   final int bidsCount;
   final int minLimit;
   final int bookingFee;
+  final int systemFee;
+  final bool systemFeeRefunded;
 
   final String paymentStatus;
   final String status;
@@ -39,6 +41,8 @@ class MyBookingModel {
     required this.bidsCount,
     required this.minLimit,
     required this.bookingFee,
+    this.systemFee = 50,
+    this.systemFeeRefunded = false,
     required this.paymentStatus,
     required this.status,
     required this.providerRated,
@@ -82,6 +86,8 @@ class MyBookingModel {
       bidsCount: _toInt(json['bidsCount']),
       minLimit: _toInt(json['minLimit']),
       bookingFee: _toInt(json['bookingFee']),
+      systemFee: json['systemFee'] == null ? 50 : _toInt(json['systemFee']),
+      systemFeeRefunded: json['systemFeeRefunded'] == true,
 
       paymentStatus: json['paymentStatus']?.toString() ?? '',
       status: json['status']?.toString() ?? '',
@@ -98,6 +104,8 @@ class MyBookingModel {
       updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
     );
   }
+
+  bool get isDraft => status.trim().toLowerCase() == 'draft';
 
   static int _toInt(dynamic value) {
     if (value is num) return value.toInt();

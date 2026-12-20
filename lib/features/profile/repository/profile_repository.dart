@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/network_info.dart';
+import '../../home/models/services_response_model.dart';
 import '../models/profile_model.dart';
 
 class ProfileRepository {
@@ -29,6 +30,43 @@ class ProfileRepository {
     final isConnected = await _networkInfo.isConnected;
     if (!isConnected) throw Exception('No internet connection.');
     await _dio.delete(ApiEndpoints.profileDelete);
+  }
+
+  /// Category name -> id, used to narrow the services picker to the
+  /// technician's category (services carry only the category id).
+  Future<Map<String, String>> getCategoryIdsByName() async {
+    final isConnected = await _networkInfo.isConnected;
+    if (!isConnected) throw Exception('No internet connection.');
+
+    final response = await _dio.get(ApiEndpoints.categories);
+    final body = Map<String, dynamic>.from(response.data);
+    final data = body['data'];
+    if (data is! List) return <String, String>{};
+
+    final result = <String, String>{};
+    for (final item in data.whereType<Map>()) {
+      final name = item['name']?.toString().trim() ?? '';
+      final id = item['_id']?.toString() ?? '';
+      if (name.isNotEmpty && id.isNotEmpty) result[name] = id;
+    }
+    return result;
+  }
+
+  /// Active services a technician can pick for their profile.
+  Future<List<ServiceModel>> getServices() async {
+    final isConnected = await _networkInfo.isConnected;
+    if (!isConnected) throw Exception('No internet connection.');
+
+    final response = await _dio.get(ApiEndpoints.services);
+    final body = Map<String, dynamic>.from(response.data);
+    final data = body['data'];
+    if (data is! List) return <ServiceModel>[];
+
+    return data
+        .whereType<Map>()
+        .map((item) => ServiceModel.fromJson(Map<String, dynamic>.from(item)))
+        .where((service) => service.id.isNotEmpty)
+        .toList();
   }
 
   Future<List<String>> getCategoryNames() async {

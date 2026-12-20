@@ -1,12 +1,15 @@
 import 'package:kaj_ache/core/utils/app_services.dart';
 import 'package:kaj_ache/core/utils/translation_keys.dart';
 import 'package:kaj_ache/app/routes/app_routes.dart';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../shared/widgets/app_image_picker.dart';
+import '../../home/models/services_response_model.dart';
+import '../../../core/utils/localized_text.dart';
 import '../models/profile_model.dart';
 import '../models/worker_profile_model.dart';
 import '../../../core/network/geo_repository.dart';
@@ -28,6 +31,8 @@ class ProfileController extends GetxController {
   late TextEditingController emailController;
   late TextEditingController phoneController;
   late TextEditingController addressController;
+  // Free-text area, used when the selected district has no area list
+  late TextEditingController areaController;
 
   // Service provider fields
   late TextEditingController businessNameController;
@@ -37,6 +42,17 @@ class ProfileController extends GetxController {
   final RxList<String> categories = <String>[].obs;
   final selectedCategory = RxnString();
   final RxBool isCategoriesLoading = false.obs;
+  final Map<String, String> _categoryIdsByName = {};
+
+  // Services picker (technicians): the selected services decide which
+  // customer requests reach them, same as the web profile form.
+  final RxList<ServiceModel> services = <ServiceModel>[].obs;
+  final RxList<String> selectedServiceIds = <String>[].obs;
+  final RxString serviceSearch = ''.obs;
+  final RxBool showAllServices = false.obs;
+  // Never send serviceIds unless the list loaded: saving after a failed
+  // load would otherwise wipe the technician's selection.
+  bool _servicesLoaded = false;
 
   bool get isBuyer => profileType.value == ProfileType.buyer;
   bool get isServiceProvider =>
@@ -57,6 +73,60 @@ class ProfileController extends GetxController {
   List<String> get districts => districtList.map((d) => d.name).toList();
   List<String> get currentAreas => areaList.map((a) => a.name).toList();
 
+  /// District picked but it has no areas: let the user type one.
+  bool get useAreaTextField =>
+      selectedDistrict.value != null &&
+      !isAreasLoading.value &&
+      areaList.isEmpty;
+
+  static String _norm(String? v) => (v ?? '').trim().toLowerCase();
+
+  /// Saved values may be the English or the Bangla name.
+  GeoModel? _matchGeo(List<GeoModel> list, String saved) {
+    final target = _norm(saved);
+    if (target.isEmpty) return null;
+    for (final g in list) {
+      if (_norm(g.name) == target || _norm(g.nameBn) == target) return g;
+    }
+    return null;
+  }
+
+  List<ServiceModel> get visibleServices {
+    final q = _norm(serviceSearch.value);
+    final categoryId = _categoryIdsByName[selectedCategory.value ?? ''];
+    final byCategory = !showAllServices.value && categoryId != null;
+    return services.where((service) {
+      if (byCategory &&
+          service.categoryId.isNotEmpty &&
+          service.categoryId != categoryId) {
+        return false;
+      }
+      if (q.isEmpty) return true;
+      return _norm(service.title).contains(q) ||
+          _norm(service.titleBn).contains(q);
+    }).toList();
+  }
+
+  String serviceLabel(ServiceModel service) =>
+      LocalizedText.pick(service.title, service.titleBn);
+
+  void toggleService(String id) {
+    if (selectedServiceIds.contains(id)) {
+      selectedServiceIds.remove(id);
+    } else {
+      selectedServiceIds.add(id);
+    }
+  }
+
+  Future<void> fetchServices() async {
+    try {
+      services.assignAll(await _repository.getServices());
+      _servicesLoaded = true;
+    } catch (_) {
+      // Picker stays empty; the saved selection is left untouched.
+    }
+  }
+
   Future<void> fetchDistricts() async {
     isDistrictsLoading.value = true;
     try {
@@ -70,6 +140,7 @@ class ProfileController extends GetxController {
   Future<void> onDistrictSelected(String districtName) async {
     selectedDistrict.value = districtName;
     selectedArea.value = null;
+    areaController.clear();
     areaList.clear();
     final district = districtList.firstWhere(
       (d) => d.name == districtName,
@@ -100,6 +171,7 @@ class ProfileController extends GetxController {
     emailController = TextEditingController();
     phoneController = TextEditingController();
     addressController = TextEditingController();
+    areaController = TextEditingController();
     businessNameController = TextEditingController();
     experienceController = TextEditingController();
     serviceAreaController = TextEditingController();
@@ -113,7 +185,7 @@ class ProfileController extends GetxController {
   /// Categories and districts must be loaded before the profile, which
   /// matches its saved category and district against them.
   Future<void> _loadProfileData() async {
-    await Future.wait([fetchCategories(), fetchDistricts()]);
+    await Future.wait([fetchCategories(), fetchDistricts(), fetchServices()]);
     if (isClosed) return;
     await fetchMyProfile();
   }
@@ -121,7 +193,11 @@ class ProfileController extends GetxController {
   Future<void> fetchCategories() async {
     try {
       isCategoriesLoading.value = true;
-      categories.assignAll(await _repository.getCategoryNames());
+      final idsByName = await _repository.getCategoryIdsByName();
+      _categoryIdsByName
+        ..clear()
+        ..addAll(idsByName);
+      categories.assignAll(idsByName.keys);
     } catch (_) {
       // Category list is optional; the profile still loads without it.
     } finally {
@@ -153,26 +229,42 @@ class ProfileController extends GetxController {
       businessNameController.text = p.businessName;
       final savedCategory = p.category.trim();
       final matchingCategories = categories.where(
-            (category) => category.toLowerCase() == savedCategory.toLowerCase(),
+        (category) => category.toLowerCase() == savedCategory.toLowerCase(),
       );
-      selectedCategory.value =
-      matchingCategories.isEmpty ? null : matchingCategories.first;
+      selectedCategory.value = matchingCategories.isEmpty
+          ? null
+          : matchingCategories.first;
       experienceController.text = p.experience;
       serviceAreaController.text = p.serviceArea;
+      final savedServiceIds = p.serviceIds;
+      selectedServiceIds.assignAll(savedServiceIds);
+      // Picker opens on "All" when a saved service sits outside the category
+      final categoryId = _categoryIdsByName[selectedCategory.value ?? ''];
+      showAllServices.value =
+          categoryId == null ||
+          services.any(
+            (s) =>
+                savedServiceIds.contains(s.id) &&
+                s.categoryId.isNotEmpty &&
+                s.categoryId != categoryId,
+          );
 
+      areaList.clear();
       if (p.district.isNotEmpty) {
-        selectedDistrict.value = p.district;
-        // Load areas for the saved district
-        final match = districtList.firstWhere(
-          (d) => d.name == p.district,
-          orElse: () => GeoModel(id: '', name: '', nameBn: ''),
-        );
-        if (match.id.isNotEmpty) {
+        // Load areas for the saved district (stored in English or Bangla)
+        final match = _matchGeo(districtList, p.district);
+        selectedDistrict.value = match?.name ?? p.district;
+        if (match != null) {
           selectedDistrictId.value = match.id;
-          areaList.assignAll(await _geoRepo.getAreas(match.id));
+          try {
+            areaList.assignAll(await _geoRepo.getAreas(match.id));
+          } catch (_) {}
         }
       }
-      if (p.area.isNotEmpty) selectedArea.value = p.area;
+      final areaMatch = _matchGeo(areaList, p.area);
+      selectedArea.value =
+          areaMatch?.name ?? (p.area.isNotEmpty ? p.area : null);
+      areaController.text = p.area;
     } catch (e) {
       AppServices.showApiError(e);
     } finally {
@@ -222,8 +314,10 @@ class ProfileController extends GetxController {
     }
 
     if (isServiceProvider && selectedCategory.value == null) {
-      AppServices.showWarning('Please select a service category',
-          title: 'Missing');
+      AppServices.showWarning(
+        'Please select a service category',
+        title: 'Missing',
+      );
       return;
     }
 
@@ -235,19 +329,20 @@ class ProfileController extends GetxController {
         'phone': phoneController.text.trim(),
         'address': addressController.text.trim(),
         'district': selectedDistrict.value,
-        'area': selectedArea.value,
+        'area': useAreaTextField
+            ? areaController.text.trim()
+            : selectedArea.value,
         if (isServiceProvider) ...{
           'businessName': businessNameController.text.trim(),
           'category': selectedCategory.value,
           'experience': experienceController.text.trim(),
           'serviceArea': serviceAreaController.text.trim(),
+          if (_servicesLoaded)
+            'serviceIds': jsonEncode(selectedServiceIds.toList()),
         },
       };
 
-      await _repository.updateProfile(
-        fields: fields,
-        avatar: avatarFile.value,
-      );
+      await _repository.updateProfile(fields: fields, avatar: avatarFile.value);
 
       AppServices.showSuccess('Profile updated successfully');
 
@@ -265,6 +360,7 @@ class ProfileController extends GetxController {
     emailController.dispose();
     phoneController.dispose();
     addressController.dispose();
+    areaController.dispose();
     businessNameController.dispose();
     experienceController.dispose();
     serviceAreaController.dispose();

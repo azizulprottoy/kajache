@@ -10,6 +10,7 @@ import '../../../payments/gateway/gateway_option_tile.dart';
 import '../../../payments/gateway/gateway_repository.dart';
 import '../../../payments/models/payment_method_model.dart';
 import '../../../payments/repository/payment_repository.dart';
+import '../../../profile/repository/profile_repository.dart';
 
 /// Result of the system fee dialog: the chosen method and, for mobile
 /// banking, the transaction ID the customer entered. When [gateway] is set
@@ -37,7 +38,22 @@ class SystemFeePaymentResult {
 class SystemFeePaymentDialog extends StatefulWidget {
   final num systemFee;
 
-  const SystemFeePaymentDialog({super.key, required this.systemFee});
+  /// Overrides for reuse outside the bid placement fee (e.g. subscriptions).
+  final String? title;
+  final String? message;
+
+  /// The server only debits the wallet for the system fee.
+  final bool allowWallet;
+  final bool showRefundGuarantee;
+
+  const SystemFeePaymentDialog({
+    super.key,
+    required this.systemFee,
+    this.title,
+    this.message,
+    this.allowWallet = true,
+    this.showRefundGuarantee = true,
+  });
 
   @override
   State<SystemFeePaymentDialog> createState() => _SystemFeePaymentDialogState();
@@ -48,9 +64,30 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
 
   final _formKey = GlobalKey<FormState>();
   final _transactionIdController = TextEditingController();
-  String _selectedId = _wallet;
+  // Null until the user picks; then [_defaultId] decides, like the web:
+  // wallet if it covers the fee, else EPS, then bKash, then a manual method.
+  String? _pickedId;
   List<PaymentMethodModel>? _methods;
   List<PaymentGateway> _gateways = const [];
+  num? _walletBalance;
+  bool _balanceLoading = true;
+
+  bool get _hasSufficientWallet =>
+      _walletBalance != null && _walletBalance! >= widget.systemFee;
+
+  String? get _defaultId {
+    if (widget.allowWallet && _hasSufficientWallet) return _wallet;
+    if (_gateways.isNotEmpty) return _gateways.first.optionId;
+    final methods = _methods;
+    if (methods != null && methods.isNotEmpty) return methods.first.id;
+    // Balance unknown (lookup failed): let the server judge the wallet
+    if (widget.allowWallet && !_balanceLoading && _walletBalance == null) {
+      return _wallet;
+    }
+    return null;
+  }
+
+  String? get _selectedId => _pickedId ?? _defaultId;
 
   bool get _isBangla => Get.locale?.languageCode == 'bn';
 
@@ -65,6 +102,26 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
     super.initState();
     _loadMethods();
     _loadGateways();
+    if (widget.allowWallet) {
+      _loadWalletBalance();
+    } else {
+      _balanceLoading = false;
+    }
+  }
+
+  Future<void> _loadWalletBalance() async {
+    num? balance;
+    try {
+      balance = (await ProfileRepository().getMyProfile()).walletBalance;
+    } catch (_) {
+      // Unknown balance: wallet stays selectable, the server checks it
+    }
+    if (mounted) {
+      setState(() {
+        _walletBalance = balance;
+        _balanceLoading = false;
+      });
+    }
   }
 
   Future<void> _loadGateways() async {
@@ -98,10 +155,14 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
   }
 
   void _submit() {
+    if (_selectedId == null) return;
     final gateway = _selectedGateway;
     if (gateway != null) {
       Navigator.of(context).pop(
-        SystemFeePaymentResult(paymentMethod: gateway.apiName, gateway: gateway),
+        SystemFeePaymentResult(
+          paymentMethod: gateway.apiName,
+          gateway: gateway,
+        ),
       );
       return;
     }
@@ -110,7 +171,9 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
     Navigator.of(context).pop(
       SystemFeePaymentResult(
         paymentMethod: method?.name ?? _wallet,
-        transactionId: method == null ? '' : _transactionIdController.text.trim(),
+        transactionId: method == null
+            ? ''
+            : _transactionIdController.text.trim(),
       ),
     );
   }
@@ -140,7 +203,7 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
     final selectedMethod = _selectedMethod;
 
     return AlertDialog(
-      title: const Text('Publish your request'),
+      title: Text(widget.title ?? TKeys.publishYourRequest.tr),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -149,29 +212,99 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Pay the ৳${widget.systemFee} system fee so technicians can '
-                'see your request and start bidding.',
+                widget.message ??
+                    TKeys.systemFeeDialogInfo.trParams({
+                      'fee': '${widget.systemFee}',
+                    }),
                 style: theme.textTheme.bodyMedium,
               ),
+              if (widget.showRefundGuarantee) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.green.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: Colors.green.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.verified_user_outlined,
+                        size: 18,
+                        color: Colors.green,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          TKeys.refundGuarantee.trParams({
+                            'fee': '${widget.systemFee}',
+                          }),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               Text(TKeys.paymentMethod.tr, style: theme.textTheme.titleSmall),
               RadioGroup<String>(
                 groupValue: _selectedId,
                 onChanged: (value) {
-                  if (value != null) setState(() => _selectedId = value);
+                  if (value != null) setState(() => _pickedId = value);
                 },
                 child: Column(
                   children: [
-                    RadioListTile<String>(
-                      value: _wallet,
-                      title: const Text('Wallet'),
-                      secondary: Icon(
-                        Icons.account_balance_wallet_outlined,
-                        color: colors.primary,
+                    if (widget.allowWallet)
+                      RadioListTile<String>(
+                        value: _wallet,
+                        // Disabled only when the balance is known to be short
+                        enabled: _walletBalance == null || _hasSufficientWallet,
+                        title: Text(TKeys.walletAccount.tr),
+                        subtitle: _balanceLoading
+                            ? Text(TKeys.checkingBalance.tr)
+                            : _walletBalance == null
+                            ? null
+                            : Text(
+                                TKeys.walletAvailableBalance.trParams({
+                                  'amount': '$_walletBalance',
+                                }),
+                              ),
+                        secondary: _balanceLoading || _walletBalance == null
+                            ? Icon(
+                                Icons.account_balance_wallet_outlined,
+                                color: colors.primary,
+                              )
+                            : Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _hasSufficientWallet
+                                      ? Colors.green.withValues(alpha: 0.12)
+                                      : colors.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  _hasSufficientWallet
+                                      ? TKeys.instantLabel.tr
+                                      : TKeys.lowBalance.tr,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: _hasSufficientWallet
+                                        ? Colors.green.shade700
+                                        : colors.onSurfaceVariant,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
                       ),
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                    ),
                     for (final gateway in _gateways)
                       GatewayRadioTile(gateway: gateway),
                     if (methods == null)
@@ -202,7 +335,10 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
                 if (selectedMethod.account.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.primaryContainer.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(10),
@@ -254,7 +390,7 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
           child: Text(TKeys.cancel.tr),
         ),
         FilledButton(
-          onPressed: _submit,
+          onPressed: _selectedId == null ? null : _submit,
           child: Text(TKeys.payNow.tr),
         ),
       ],

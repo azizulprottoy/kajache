@@ -19,6 +19,13 @@ class ApiEndpoints {
   static const String myInvoices = '/invoice/my';
   static String invoiceById(String id) => '/invoice/$id';
   static String invoiceHtml(String id) => '/invoice/$id/html';
+  static String legalPage(String slug) => '/legal-pages/public/$slug';
+
+  // Technician verification documents + monthly subscription (bidding gate)
+  static const String verificationRequirements = '/verification-documents/requirements';
+  static const String verificationUpload = '/verification-documents/upload';
+  static const String mySubscription = '/subscriptions/my';
+  static const String subscribe = '/subscriptions/subscribe';
   static String invoiceByPayment(String paymentId) =>
       '/invoice/payment/$paymentId';
 
@@ -88,6 +95,9 @@ class ApiEndpoints {
   static String payment(String bookingId) => '/booking/$bookingId/confirm-payment';
   static String paySystemFee(String bookingId) => '/booking/$bookingId/pay-system-fee';
   static String markCashReceived(String bookingId) => '/booking/$bookingId/mark-cash-received';
+  /// Customer cancels a draft / bidding_open booking with no bids; a paid
+  /// system fee is refunded to the wallet.
+  static String cancelBooking(String bookingId) => '/booking/$bookingId/cancel';
   static String customerCancelBid(String bookingId) => '/booking/$bookingId/customer-cancel-bid';
   static String technicianCancelBid(String bookingId) => '/booking/$bookingId/technician-cancel-bid';
   static String respondReassignment(String bookingId) => '/booking/$bookingId/respond-reassignment';

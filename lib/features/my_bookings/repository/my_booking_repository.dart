@@ -176,6 +176,12 @@ class MyBookingRepository {
     );
   }
 
+  Future<void> cancelBooking(String bookingId, {String reason = ''}) async {
+    if (!await _networkInfo.isConnected) throw Exception('No internet connection');
+    await _dio.post(ApiEndpoints.cancelBooking(bookingId),
+        data: {'reason': reason});
+  }
+
   Future<void> cancelBid(String bookingId, {String reason = ''}) async {
     if (!await _networkInfo.isConnected) throw Exception('No internet connection');
     await _dio.post(ApiEndpoints.customerCancelBid(bookingId),
