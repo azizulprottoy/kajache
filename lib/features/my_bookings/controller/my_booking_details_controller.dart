@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:kaj_ache/core/utils/app_services.dart';
 import 'package:get/get.dart';
 
@@ -103,7 +105,81 @@ class MyBookingDetailsController extends GetxController {
     return null;
   }
 
-  String? get selectedBidId => booking.value?.selectedBid?.id;
+  String? get selectedBidId {
+    final ref = booking.value?.selectedBidRef?.trim() ?? '';
+    if (ref.isNotEmpty) return ref;
+    return booking.value?.selectedBid?.id;
+  }
+
+  String get _status => booking.value?.status.trim().toLowerCase() ?? '';
+
+  /// The API only completes a started job that has been paid (online, or
+  /// cash the technician confirmed receiving) — same rule as the web.
+  bool get canComplete =>
+      selectedBidId != null &&
+      _status == 'in_progress' &&
+      (_paymentStatus == 'paid' || (booking.value?.cashReceived ?? false));
+
+  /// Started, but the payment isn't settled yet, so it can't be completed.
+  bool get isAwaitingPaymentToComplete =>
+      _status == 'in_progress' && !canComplete;
+
+  /// Cancellation is locked once a technician has bid (web: same note).
+  bool get isCancellationLocked =>
+      _status == 'bidding_open' &&
+      selectedBidId == null &&
+      ((booking.value?.bids.isNotEmpty ?? false) ||
+          (booking.value?.bidsCount ?? 0) > 0);
+
+  /// Report is available once the job has started (web: in_progress or completed).
+  bool get canReport =>
+      assignedTechnicianId != null &&
+      (_status == 'in_progress' || _status == 'completed');
+
+  // ── Auto-refresh ────────────────────────────────────────────────────────────
+  // Like the web, reload every 8s while the technician can still act on the
+  // booking (bids, start job, cash receipt). Silent: no spinner, no errors.
+  static const _refreshInterval = Duration(seconds: 8);
+  static const _noRefreshStatuses = {'completed', 'cancelled', 'draft'};
+  Timer? _refreshTimer;
+  bool _isRefreshing = false;
+
+  void _syncAutoRefresh() {
+    final live = !isClosed &&
+        _status.isNotEmpty &&
+        !_noRefreshStatuses.contains(_status);
+    if (live) {
+      _refreshTimer ??=
+          Timer.periodic(_refreshInterval, (_) => _silentRefresh());
+    } else {
+      _refreshTimer?.cancel();
+      _refreshTimer = null;
+    }
+  }
+
+  Future<void> _silentRefresh() async {
+    if (_isRefreshing || isClosed || isLoading.value || bookingId.isEmpty) {
+      return;
+    }
+    _isRefreshing = true;
+    try {
+      final result = await repository.getBooking(bookingId);
+      if (isClosed) return;
+      booking.value = result;
+    } catch (_) {
+      // Ignore: the next tick (or pull-to-refresh) tries again.
+    } finally {
+      _isRefreshing = false;
+      _syncAutoRefresh();
+    }
+  }
+
+  @override
+  void onClose() {
+    _refreshTimer?.cancel();
+    _refreshTimer = null;
+    super.onClose();
+  }
 
   @override
   void onInit() {
@@ -191,11 +267,15 @@ class MyBookingDetailsController extends GetxController {
       isLoading.value = true;
 
       final result = await repository.getBooking(bookingId);
+      if (isClosed) return;
       booking.value = result;
     } catch (e) {
       AppServices.showApiError(e);
     } finally {
-      isLoading.value = false;
+      if (!isClosed) {
+        isLoading.value = false;
+        _syncAutoRefresh();
+      }
     }
   }
 
@@ -350,7 +430,8 @@ class MyBookingDetailsController extends GetxController {
     try {
       await repository.cancelBid(bookingId, reason: reason);
       await fetchBooking();
-      AppServices.showSuccess('Booking cancelled.', title: TKeys.success.tr);
+      AppServices.showSuccess(TKeys.bookingCancelledMsg.tr,
+          title: TKeys.success.tr);
       return true;
     } catch (e) {
       AppServices.showApiError(e);
@@ -365,10 +446,18 @@ class MyBookingDetailsController extends GetxController {
       return false;
     }
 
-    if (booking.value?.status.trim().toLowerCase() != 'in_progress') {
+    if (_status != 'in_progress') {
       AppServices.showWarning(
-        'Only an in-progress booking can be marked as completed',
-        title: 'Unable to complete',
+        TKeys.onlyInProgressCanComplete.tr,
+        title: TKeys.unableToComplete.tr,
+      );
+      return false;
+    }
+
+    if (!canComplete) {
+      AppServices.showWarning(
+        TKeys.payBeforeCompleteMsg.tr,
+        title: TKeys.unableToComplete.tr,
       );
       return false;
     }

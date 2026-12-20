@@ -10,6 +10,7 @@ import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/job_feedback_sheets.dart';
 import '../controller/available_instant_services_controller.dart';
 import '../model/instant_service_model.dart';
+import '../../my_bids/technician_access.dart';
 
 /// Technician-side: browse open instant services and place a bid. Once the
 /// customer has selected this technician's bid AND paid the platform fee,
@@ -75,6 +76,8 @@ class AvailableInstantServicesPage extends GetView<AvailableInstantServicesContr
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
+              // Pending / rejected / no plan → Verify & Plan
+              const TechnicianAccessBanner(),
               if (controller.isLoadingDetails.value) ...[
                 const LinearProgressIndicator(),
                 const SizedBox(height: 12),

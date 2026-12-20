@@ -24,7 +24,8 @@ class LocalStorageService extends GetxService {
   void setThemeMode(String mode) => _box.write(_keyThemeMode, mode);
 
   // ── Language ────────────────────────────────────────────────────────────────
-  String get language => _box.read(_keyLanguage) ?? 'en';
+  // Bangla by default, like the web (LanguageContext.jsx); a saved choice wins.
+  String get language => _box.read(_keyLanguage) ?? 'bn';
   void setLanguage(String lang) => _box.write(_keyLanguage, lang);
 
   // ── FCM Token ───────────────────────────────────────────────────────────────

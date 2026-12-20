@@ -7,10 +7,12 @@ import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../arguments/otp_argument.dart';
 import '../repository/auth_repository.dart';
+import '../utils/bd_phone.dart';
 
-/// First step of the password reset: ask for the account email and have the
-/// API send a 6-digit code to it. Opened from the login page, which passes
-/// whatever was typed in its email field as the argument.
+/// First step of the password reset: ask for the account email or mobile
+/// number and have the API send a 6-digit code (by SMS, email or both, as set
+/// in the admin integration settings). Opened from the login page, which
+/// passes whatever was typed in its email/phone field as the argument.
 class ForgotPasswordEmailPage extends StatefulWidget {
   const ForgotPasswordEmailPage({super.key});
 
@@ -24,14 +26,35 @@ class _ForgotPasswordEmailPageState extends State<ForgotPasswordEmailPage> {
   final _repository = AuthRepository();
   late final TextEditingController _emailController;
   bool isLoading = false;
+  // 'sms' | 'email' | 'both' | 'auto' from GET /integrations/public
+  String _otpChannel = 'auto';
 
   @override
   void initState() {
     super.initState();
     final initial = Get.arguments;
     _emailController = TextEditingController(
-      text: initial is String && GetUtils.isEmail(initial) ? initial : '',
+      text: initial is String && _isValidIdentifier(initial) ? initial : '',
     );
+    _repository.getResetOtpChannel().then((channel) {
+      if (mounted) setState(() => _otpChannel = channel);
+    });
+  }
+
+  static bool _isValidIdentifier(String value) =>
+      GetUtils.isEmail(value.trim()) || BdPhone.isValid(value);
+
+  String get _channelHint {
+    switch (_otpChannel) {
+      case 'sms':
+        return TKeys.resetChannelSms.tr;
+      case 'email':
+        return TKeys.resetChannelEmail.tr;
+      case 'both':
+        return TKeys.resetChannelBoth.tr;
+      default:
+        return TKeys.resetChannelAuto.tr;
+    }
   }
 
   @override
@@ -44,17 +67,20 @@ class _ForgotPasswordEmailPageState extends State<ForgotPasswordEmailPage> {
     if (!_formKey.currentState!.validate()) return;
     FocusManager.instance.primaryFocus?.unfocus();
 
-    final email = _emailController.text.trim().toLowerCase();
+    final raw = _emailController.text.trim();
+    final identifier = BdPhone.normalize(raw) ?? raw.toLowerCase();
     setState(() => isLoading = true);
     try {
-      await _repository.forgotPassword(email);
+      await _repository.forgotPassword(identifier);
       AppServices.showSuccess(TKeys.resetCodeSent.tr);
       Get.toNamed(
         AppRoutes.otpPage,
-        arguments: OtpArgument(isReset: true, email: email),
+        arguments: OtpArgument(isReset: true, identifier: identifier),
       );
     } catch (e) {
-      AppServices.showError(apiErrorMessage(e, fallback: 'Could not send the code'));
+      AppServices.showError(
+        apiErrorMessage(e, fallback: TKeys.couldNotSendCode.tr),
+      );
     } finally {
       if (mounted) setState(() => isLoading = false);
     }
@@ -100,19 +126,22 @@ class _ForgotPasswordEmailPageState extends State<ForgotPasswordEmailPage> {
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.email],
+                  autofillHints: const [AutofillHints.username],
                   onFieldSubmitted: (_) => isLoading ? null : _submit(),
                   decoration: InputDecoration(
-                    labelText: TKeys.email.tr,
-                    prefixIcon: const Icon(Icons.email_outlined),
+                    labelText: TKeys.emailOrPhone.tr,
+                    hintText: TKeys.emailOrPhoneHint.tr,
+                    helperText: _channelHint,
+                    helperMaxLines: 3,
+                    prefixIcon: const Icon(Icons.person_outline),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   validator: (v) {
                     final val = v?.trim() ?? '';
-                    if (val.isEmpty) return TKeys.emailRequired.tr;
-                    if (!GetUtils.isEmail(val)) return TKeys.invalidEmail.tr;
+                    if (val.isEmpty) return TKeys.inputRequired.tr;
+                    if (!_isValidIdentifier(val)) return TKeys.inputInvalid.tr;
                     return null;
                   },
                 ),

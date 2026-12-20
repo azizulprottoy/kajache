@@ -7,7 +7,6 @@ import '../../../shared/widgets/booking_status_helper.dart';
 import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/shimmers/my_bookings_shimmer.dart';
 import '../controller/my_booking_controller.dart';
-import 'my_booking_details_page.dart';
 
 class MyBookingPage extends GetView<MyBookingController> {
   const MyBookingPage({super.key});
@@ -29,8 +28,11 @@ class MyBookingPage extends GetView<MyBookingController> {
           return const MyBookingsShimmer();
         }
 
-        if (controller.bookings.isEmpty) {
-          return RefreshIndicator(
+        final items = controller.filteredBookings;
+        final tabs = _FilterTabs(controller: controller);
+
+        if (items.isEmpty) {
+          final body = RefreshIndicator(
             onRefresh: controller.fetchBookings,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -44,7 +46,9 @@ class MyBookingPage extends GetView<MyBookingController> {
                 const SizedBox(height: 16),
                 Center(
                   child: Text(
-                    TKeys.noBookingsFound.tr,
+                    controller.bookings.isEmpty
+                        ? TKeys.noBookingsFound.tr
+                        : TKeys.noBookingsInTab.tr,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -54,17 +58,19 @@ class MyBookingPage extends GetView<MyBookingController> {
               ],
             ),
           );
+          if (controller.bookings.isEmpty) return body;
+          return Column(children: [tabs, Expanded(child: body)]);
         }
 
-        return RefreshIndicator(
+        final list = RefreshIndicator(
           onRefresh: controller.fetchBookings,
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            itemCount: controller.bookings.length,
+            itemCount: items.length,
             separatorBuilder: (_, __) => const SizedBox(height: 14),
             itemBuilder: (context, index) {
-              final booking = controller.bookings[index];
+              final booking = items[index];
               final statusInfo =
               BookingStatusHelper.of(booking.status);
 
@@ -141,7 +147,8 @@ class MyBookingPage extends GetView<MyBookingController> {
                                         ),
                                         const SizedBox(height: 5),
                                         Text(
-                                          'Booking #${_shortId(booking.id)}',
+                                          TKeys.bookingNumberLabel.trParams(
+                                              {'id': _shortId(booking.id)}),
                                           style: theme.textTheme.bodySmall
                                               ?.copyWith(
                                             color:
@@ -219,7 +226,7 @@ class MyBookingPage extends GetView<MyBookingController> {
                                 children: [
                                   Expanded(
                                     child: _SummaryItem(
-                                      label: 'Minimum budget',
+                                      label: TKeys.minimumBudget.tr,
                                       value: '৳${booking.minLimit}',
                                       icon: Icons.payments_outlined,
                                     ),
@@ -231,7 +238,7 @@ class MyBookingPage extends GetView<MyBookingController> {
                                   ),
                                   Expanded(
                                     child: _SummaryItem(
-                                      label: 'Total bids',
+                                      label: TKeys.totalBids.tr,
                                       value: '${booking.bidsCount}',
                                       icon: Icons.people_alt_outlined,
                                     ),
@@ -277,6 +284,7 @@ class MyBookingPage extends GetView<MyBookingController> {
             },
           ),
         );
+        return Column(children: [tabs, Expanded(child: list)]);
       }),
     );
   }
@@ -325,7 +333,7 @@ class _InformationRow extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            text.isEmpty ? 'Not specified' : text,
+            text.isEmpty ? TKeys.notSpecified.tr : text,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -381,6 +389,43 @@ class _SummaryItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// All / Active / Drafts / Done chips with counts, like the web dashboard.
+class _FilterTabs extends StatelessWidget {
+  final MyBookingController controller;
+
+  const _FilterTabs({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = controller.filterTab.value;
+    final tabs = <(String, String)>[
+      ('all', TKeys.bookingsTabAll.trParams({'count': '${controller.bookings.length}'})),
+      ('active', TKeys.bookingsTabActive.trParams({'count': '${controller.activeCount}'})),
+      if (controller.draftCount > 0)
+        ('draft', TKeys.bookingsTabDrafts.trParams({'count': '${controller.draftCount}'})),
+      ('completed', TKeys.bookingsTabDone.trParams({'count': '${controller.completedCount}'})),
+    ];
+
+    return SizedBox(
+      height: 56,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        itemCount: tabs.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, index) {
+          final (key, label) = tabs[index];
+          return ChoiceChip(
+            label: Text(label),
+            selected: selected == key,
+            onSelected: (_) => controller.setFilter(key),
+          );
+        },
+      ),
     );
   }
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/context_extension.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/utils/translation_keys.dart';
@@ -45,14 +44,14 @@ class StatisticsPage extends GetView<StatisticsController> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
               Text(
-                'Accepted Bookings',
+                TKeys.acceptedBookingsTitle.tr,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
               ),
               const SizedBox(height: 6),
               Text(
-                'Bookings where your bid was accepted, jobs in progress, and jobs offered to you after another technician cancelled.',
+                TKeys.acceptedBookingsSubtitle.tr,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -103,7 +102,8 @@ class _AcceptedBookingCard extends StatelessWidget {
     ].where((value) => value.trim().isNotEmpty).join(' • ');
     final isInProgress = controller.isInProgress(booking);
     final isOffer = controller.isReassignmentOffer(booking);
-    final badgeColor = isOffer
+    final awaitingPayment = controller.isAwaitingPayment(booking);
+    final badgeColor = isOffer || awaitingPayment
         ? Colors.orange.shade700
         : isInProgress
             ? colorScheme.tertiary
@@ -159,7 +159,8 @@ class _AcceptedBookingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Booking #${_shortId(booking.bookingId)}',
+                      TKeys.bookingNumberShort
+                          .trParams({'id': _shortId(booking.bookingId)}),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -178,10 +179,12 @@ class _AcceptedBookingCard extends StatelessWidget {
                 ),
                 child: Text(
                   isOffer
-                      ? 'Job offer'
+                      ? TKeys.jobOfferBadge.tr
                       : isInProgress
-                          ? 'In Progress'
-                          : 'Accepted',
+                          ? TKeys.inProgress.tr
+                          : awaitingPayment
+                              ? TKeys.awaitingPaymentBadge.tr
+                              : TKeys.acceptedBadge.tr,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: badgeColor,
                     fontWeight: FontWeight.w700,
@@ -201,14 +204,16 @@ class _AcceptedBookingCard extends StatelessWidget {
             const SizedBox(height: 10),
             _InfoRow(
               icon: Icons.payments_outlined,
-              text: 'Your bid: ৳${booking.price}',
+              text: TKeys.yourBidAmount
+                  .trParams({'price': '${booking.price}'}),
             ),
           ],
           if (booking.estimatedArrival.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             _InfoRow(
               icon: Icons.schedule_outlined,
-              text: 'Estimated arrival: ${booking.estimatedArrival}',
+              text: TKeys.estimatedArrivalValue
+                  .trParams({'eta': booking.estimatedArrival}),
             ),
           ],
           const SizedBox(height: 18),
@@ -221,7 +226,7 @@ class _AcceptedBookingCard extends StatelessWidget {
                   arguments: BookingDetailsArgument(bookingId: booking.bookingId),
                 ),
                 icon: const Icon(Icons.swap_horiz_rounded),
-                label: const Text('Review offer'),
+                label: Text(TKeys.reviewOffer.tr),
               ),
             )
           else if (controller.canMakeInProgress(booking))
@@ -246,10 +251,37 @@ class _AcceptedBookingCard extends StatelessWidget {
                         )
                       : const Icon(Icons.play_arrow_rounded),
                   label: Text(
-                    processing ? 'Starting...' : 'Make In Progress',
+                    processing ? TKeys.startingJob.tr : TKeys.startJob.tr,
                   ),
                 );
               }),
+            )
+          else if (awaitingPayment)
+            // Web: "Waiting for the customer to pay before you can start"
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.amber.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.amber.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.hourglass_top_rounded,
+                      color: Colors.amber.shade700, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      TKeys.waitingCustomerPayment.tr,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: Colors.amber.shade900,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             )
           else if (isInProgress)
             Container(
@@ -261,7 +293,7 @@ class _AcceptedBookingCard extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Text(
-                'Job is currently in progress',
+                TKeys.jobCurrentlyInProgress.tr,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colorScheme.tertiary,
                   fontWeight: FontWeight.w700,
@@ -332,14 +364,14 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'No accepted or in-progress bookings',
+            TKeys.noAcceptedBookings.tr,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Accepted bids and active jobs will appear here.',
+            TKeys.noAcceptedBookingsSub.tr,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,

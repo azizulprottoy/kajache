@@ -5,6 +5,8 @@ class FaqModel {
   final String answer;
   final String answerBn;
   final int order;
+  /// 'active' / 'inactive'; admins can switch entries off.
+  final String status;
 
   FaqModel({
     required this.id,
@@ -13,6 +15,7 @@ class FaqModel {
     required this.answer,
     required this.answerBn,
     required this.order,
+    this.status = 'active',
   });
 
   factory FaqModel.fromJson(Map<String, dynamic> json) {
@@ -23,8 +26,12 @@ class FaqModel {
       answer: json['ans']?.toString() ?? '',
       answerBn: json['ansBn']?.toString() ?? '',
       order: int.tryParse(json['order']?.toString() ?? '0') ?? 0,
+      status: json['status']?.toString().trim().toLowerCase() ?? 'active',
     );
   }
+
+  /// The API returns every FAQ; the web hides deactivated ones too.
+  bool get isActive => status != 'inactive';
 
   String localizedQuestion(bool isBengali) =>
       isBengali && questionBn.isNotEmpty ? questionBn : question;

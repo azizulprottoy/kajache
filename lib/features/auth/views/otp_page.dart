@@ -38,7 +38,7 @@ class _OtpPageState extends State<OtpPage> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         Get.back();
-        AppServices.showError('Could not open verification. Please try again.');
+        AppServices.showError(TKeys.couldNotOpenVerification.tr);
       });
     }
   }
@@ -68,29 +68,33 @@ class _OtpPageState extends State<OtpPage> {
     }
   }
 
-  Future<void> _verifyResetCode(String email) async {
+  Future<void> _verifyResetCode(String identifier) async {
     setState(() => isLoading = true);
     try {
-      await _repository.verifyResetCode(email, otp);
+      await _repository.verifyResetCode(identifier, otp);
       Get.offNamed(
         AppRoutes.forgotPassword,
-        arguments: ResetPasswordArgument(email: email, code: otp),
+        arguments: ResetPasswordArgument(identifier: identifier, code: otp),
       );
     } catch (e) {
-      AppServices.showError(apiErrorMessage(e, fallback: 'Invalid or expired code'));
+      AppServices.showError(
+        apiErrorMessage(e, fallback: TKeys.invalidOrExpiredCode.tr),
+      );
     } finally {
       if (mounted) setState(() => isLoading = false);
     }
   }
 
   Future<void> _resend() async {
-    final email = otpArgument?.email;
-    if (otpArgument?.isReset != true || email == null) return;
+    final identifier = otpArgument?.identifier;
+    if (otpArgument?.isReset != true || identifier == null) return;
     try {
-      await _repository.forgotPassword(email);
+      await _repository.forgotPassword(identifier);
       AppServices.showSuccess(TKeys.resetCodeSent.tr);
     } catch (e) {
-      AppServices.showError(apiErrorMessage(e, fallback: 'Could not send the code'));
+      AppServices.showError(
+        apiErrorMessage(e, fallback: TKeys.couldNotSendCode.tr),
+      );
     }
   }
 
@@ -103,12 +107,12 @@ class _OtpPageState extends State<OtpPage> {
     final isReset = otpArgument?.isReset ?? false;
 
     if (isReset) {
-      final email = otpArgument?.email;
-      if (email == null) {
+      final identifier = otpArgument?.identifier;
+      if (identifier == null) {
         Get.offNamed(AppRoutes.forgotPasswordEmail);
         return;
       }
-      _verifyResetCode(email);
+      _verifyResetCode(identifier);
       return;
     }
 
@@ -159,7 +163,11 @@ class _OtpPageState extends State<OtpPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                TKeys.otpSentInfo.tr,
+                otpArgument?.isReset == true && otpArgument?.identifier != null
+                    ? TKeys.codeSentTo.trParams(
+                        {'target': otpArgument!.identifier!},
+                      )
+                    : TKeys.otpSentInfo.tr,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurface.withOpacity(0.6),
                 ),

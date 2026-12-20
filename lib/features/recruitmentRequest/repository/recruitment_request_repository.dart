@@ -154,19 +154,31 @@ class RecruitmentRequestRepository {
   }
 
   /// The client's own postings.
-  Future<List<RecruitmentRequestModel>> getMyRecruitmentRequests() async {
+  Future<List<RecruitmentRequestModel>> getMyRecruitmentRequests() async =>
+      (await getMyRecruitmentRequestsPage()).items;
+
+  /// One page of the client's postings. The API pages this list (default
+  /// 50) and returns `total` alongside `data`.
+  Future<({List<RecruitmentRequestModel> items, int total})>
+      getMyRecruitmentRequestsPage({int page = 1, int limit = 50}) async {
     await _requireConnection();
 
-    final response = await _dio.get(ApiEndpoints.myRecruitmentRequests);
+    final response = await _dio.get(
+      ApiEndpoints.myRecruitmentRequests,
+      queryParameters: {'page': page, 'limit': limit},
+    );
     final json = Map<String, dynamic>.from(response.data);
     final List list = json['data'] ?? [];
 
-    return list
+    final items = list
         .whereType<Map>()
         .map((e) => RecruitmentRequestModel.fromJson(
               Map<String, dynamic>.from(e),
             ))
         .toList();
+    final total = int.tryParse(json['total']?.toString() ?? '') ??
+        ((page - 1) * limit + items.length);
+    return (items: items, total: total);
   }
 
   /// Open postings (`status: hiring_open`) a technician can apply to.

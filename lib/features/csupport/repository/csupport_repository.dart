@@ -24,7 +24,7 @@ class CsupportRepository {
     if (list is List) {
       return list
           .map((e) => FaqModel.fromJson(Map<String, dynamic>.from(e)))
-          .where((f) => f.question.isNotEmpty)
+          .where((f) => f.isActive && f.question.isNotEmpty)
           .toList();
     }
     return [];

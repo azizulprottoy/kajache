@@ -120,16 +120,29 @@ class InstantServiceRepository {
     return FormData.fromMap(fields);
   }
 
-  Future<List<InstantServiceModel>> getMyInstantServices() async {
+  Future<List<InstantServiceModel>> getMyInstantServices() async =>
+      (await getMyInstantServicesPage()).items;
+
+  /// One page of the customer's own instant services. The API pages this
+  /// list (default 50) and returns `total` alongside `data`.
+  Future<({List<InstantServiceModel> items, int total})>
+      getMyInstantServicesPage({int page = 1, int limit = 50}) async {
     await _requireConnection();
 
-    final response = await _dio.get(ApiEndpoints.myInstantServices);
+    final response = await _dio.get(
+      ApiEndpoints.myInstantServices,
+      queryParameters: {'page': page, 'limit': limit},
+    );
     final payload = Map<String, dynamic>.from(response.data);
 
     final List list = payload['data'] ?? [];
-    return list
+    final items = list
+        .whereType<Map>()
         .map((e) => InstantServiceModel.fromJson(Map<String, dynamic>.from(e)))
         .toList();
+    final total = int.tryParse(payload['total']?.toString() ?? '') ??
+        ((page - 1) * limit + items.length);
+    return (items: items, total: total);
   }
 
   Future<List<InstantServiceModel>> getAvailableInstantServices() async {

@@ -60,7 +60,11 @@ class GoogleAuthController extends GetxController {
 
       // The server issues Google sessions for 24h and the web keeps them, so
       // treat Google sign-in as "remember me".
-      await completeSignIn(response, rememberMe: true);
+      final signedIn = await completeSignIn(response, rememberMe: true);
+      if (!signedIn) {
+        // Staff account: forget the Google account so the picker shows again.
+        await GoogleSignIn.instance.signOut().catchError((_) {});
+      }
     } on GoogleSignInException catch (e) {
       // The user closed the account picker: nothing to report.
       if (e.code == GoogleSignInExceptionCode.canceled ||

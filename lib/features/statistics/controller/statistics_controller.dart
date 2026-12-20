@@ -40,8 +40,17 @@ class StatisticsController extends GetxController {
   bool isProcessing(String bookingId) =>
       processingBookingIds.contains(bookingId);
 
-  bool canMakeInProgress(ProviderBidModel booking) =>
+  bool _isBidSelected(ProviderBidModel booking) =>
       booking.bookingStatus.trim().toLowerCase() == 'bid_selected';
+
+  /// API confirmJobAcceptance: bid_selected AND payment 'paid'/'cash_pending'
+  /// (web TechnicianGigDetailsView canStart).
+  bool canMakeInProgress(ProviderBidModel booking) =>
+      _isBidSelected(booking) && booking.isPaymentReady;
+
+  /// Selected, but the customer hasn't paid yet.
+  bool isAwaitingPayment(ProviderBidModel booking) =>
+      _isBidSelected(booking) && !booking.isPaymentReady;
 
   bool isReassignmentOffer(ProviderBidModel booking) =>
       booking.status.trim().toLowerCase() == 'pending_reassignment';
@@ -59,8 +68,8 @@ class StatisticsController extends GetxController {
 
     final confirmed = await AppServices.showConfirm(
       title: TKeys.startBookingConfirm.tr,
-      message: 'The booking status will be changed to in progress.',
-      confirmText: TKeys.makeInProgress.tr,
+      message: TKeys.startJobConfirmMsg.tr,
+      confirmText: TKeys.startJob.tr,
       cancelText: TKeys.cancel.tr,
     );
 
@@ -82,9 +91,11 @@ class StatisticsController extends GetxController {
       await _repository.makeBookingInProgress(bookingId);
       await fetchAcceptedBookings();
 
-      AppServices.showSuccess('Booking is now in progress.', title: 'Success');
+      AppServices.showSuccess(TKeys.jobStartedMsg.tr, title: TKeys.success.tr);
     } catch (error) {
       AppServices.showError(apiErrorMessage(error), title: TKeys.error.tr);
+      // Payment state may have changed; show the current state
+      await fetchAcceptedBookings();
     } finally {
       processingBookingIds.remove(bookingId);
     }

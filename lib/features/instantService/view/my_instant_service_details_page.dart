@@ -743,7 +743,10 @@ class _BidderProfileSheet extends StatelessWidget {
 
             Obx(() {
               final status = controller.instantService.value?.status.trim().toLowerCase() ?? '';
-              final canSelect = status == 'bidding_open' && controller.isOwner;
+              // Same as web/API: only an active bid can be chosen
+              final canSelect = status == 'bidding_open' &&
+                  controller.isOwner &&
+                  bid.status.trim().toLowerCase() == 'active';
 
               if (!canSelect) return const SizedBox.shrink();
 

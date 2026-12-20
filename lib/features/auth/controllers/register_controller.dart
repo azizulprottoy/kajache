@@ -5,6 +5,8 @@ import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../app/routes/app_routes.dart';
 import '../models/register_request_model.dart';
 import '../repository/auth_repository.dart';
+import '../utils/bd_phone.dart';
+import 'package:kaj_ache/core/utils/translation_keys.dart';
 
 enum UserType {
   buyer,
@@ -52,7 +54,7 @@ class RegisterController extends GetxController {
       roleTitle: roleTitle,
       profileData: {
         'fullName': fullName.trim(),
-        'phoneNumber': phone.trim(),
+        'phoneNumber': BdPhone.normalize(phone) ?? phone.trim(),
       },
     );
 
@@ -64,11 +66,18 @@ class RegisterController extends GetxController {
 
         backToLogin();
       } else {
-        AppServices.showError(response.message, title: 'Register Failed');
+        AppServices.showError(
+          response.message.isNotEmpty
+              ? response.message
+              : TKeys.registerFailed.tr,
+          title: TKeys.registerFailed.tr,
+        );
       }
     })
         .catchError((error) {
-      AppServices.showError(apiErrorMessage(error));
+      AppServices.showError(
+        apiErrorMessage(error, fallback: TKeys.registerFailed.tr),
+      );
     })
         .whenComplete(() {
       isLoading.value = false;

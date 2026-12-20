@@ -112,6 +112,7 @@ class AvailableBookingModel {
   final List<BookingBidModel> bids;
   final String address;
   final String district;
+  final String area;
   final String scheduleDate;
   final String scheduleTime;
   final int minLimit;
@@ -139,6 +140,8 @@ class AvailableBookingModel {
   final bool systemFeeRefunded;
   final int refundAmount;
   final String cancellationReason;
+  /// Who cancelled: 'customer' or 'technician' (empty when not cancelled).
+  final String cancelledBy;
 
   AvailableBookingModel({
     required this.id,
@@ -155,6 +158,7 @@ class AvailableBookingModel {
     required this.bids,
     required this.address,
     required this.district,
+    this.area = '',
     required this.scheduleDate,
     required this.scheduleTime,
     required this.minLimit,
@@ -181,6 +185,7 @@ class AvailableBookingModel {
     this.systemFeeRefunded = false,
     this.refundAmount = 0,
     this.cancellationReason = '',
+    this.cancelledBy = '',
   });
 
   factory AvailableBookingModel.fromJson(Map<String, dynamic> json) {
@@ -261,6 +266,7 @@ class AvailableBookingModel {
           (location['district'] ?? location['city'] ?? json['district'])
                   ?.toString() ??
               '',
+      area: location['area']?.toString() ?? '',
       scheduleDate: schedule['date']?.toString() ?? '',
       scheduleTime: schedule['time']?.toString() ?? '',
       minLimit: int.tryParse(json['minLimit']?.toString() ?? '0') ?? 0,
@@ -296,12 +302,15 @@ class AvailableBookingModel {
       refundAmount:
           (num.tryParse(json['refundAmount']?.toString() ?? '') ?? 0).toInt(),
       cancellationReason: json['cancellationReason']?.toString() ?? '',
+      cancelledBy: json['cancelledBy']?.toString() ?? '',
     );
   }
 
   AvailableBookingModel withMyBid(ProviderBidModel bid) {
     return AvailableBookingModel(
       id: id,
+      title: title,
+      systemFee: systemFee,
       serviceId: serviceId,
       serviceTitle: serviceTitle,
       serviceSlug: serviceSlug,
@@ -313,6 +322,7 @@ class AvailableBookingModel {
       bids: bids,
       address: address,
       district: district,
+      area: area,
       scheduleDate: scheduleDate,
       scheduleTime: scheduleTime,
       minLimit: minLimit,
@@ -330,13 +340,47 @@ class AvailableBookingModel {
       myBidEstimatedArrival: bid.estimatedArrival,
       myBidMessage: bid.message,
       myBidStatus: bid.status,
+      paymentMethod: paymentMethod,
+      cashReceived: cashReceived,
+      locationLat: locationLat,
+      locationLng: locationLng,
       selectedBidRef: selectedBidRef,
       systemFeePaid: systemFeePaid,
       systemFeeRefunded: systemFeeRefunded,
       refundAmount: refundAmount,
       cancellationReason: cancellationReason,
+      cancelledBy: cancelledBy,
     );
   }
+
+  /// Web resolveAddress (TechnicianDashboardView.jsx): location.address,
+  /// then area + district, then the customer's profile address.
+  String get displayAddress {
+    if (address.trim().isNotEmpty) return address.trim();
+    final parts = [area, district].where((v) => v.trim().isNotEmpty);
+    if (parts.isNotEmpty) return parts.join(', ');
+    return poster.location;
+  }
+
+  String get _myBidStatusLower => myBidStatus?.trim().toLowerCase() ?? '';
+
+  /// Web canBid (TechnicianGigDetailsView.jsx): open for bidding and either
+  /// no bid yet or the bid is still editable.
+  bool get canPlaceOrEditBid {
+    if (status.trim().toLowerCase() != 'bidding_open') return false;
+    final hasMyBid = hasBid || (myBidId?.isNotEmpty ?? false);
+    if (!hasMyBid) return true;
+    return const ['active', 'schedule_conflict'].contains(_myBidStatusLower);
+  }
+
+  /// The reassignment offer is for this technician only.
+  bool get hasReassignmentOffer =>
+      status.trim().toLowerCase() == 'pending_reassignment' &&
+      _myBidStatusLower == 'pending_reassignment';
+
+  /// Customer paid online or chose cash: the API lets the job start.
+  bool get isPaymentReady =>
+      const ['paid', 'cash_pending'].contains(paymentStatus.trim().toLowerCase());
 
   /// Whether any provider has already bid on this job.
   bool get hasBids => bidsCount > 0;
@@ -519,6 +563,12 @@ class ProviderBidModel {
   final String estimatedArrival;
   final String message;
   final String status;
+  final String bookingTitle;
+  final String paymentStatus;
+  final String address;
+  final int minLimit;
+  final String selectedBidRef;
+  final DateTime? createdAt;
 
   ProviderBidModel({
     required this.id,
@@ -531,6 +581,12 @@ class ProviderBidModel {
     required this.estimatedArrival,
     required this.message,
     required this.status,
+    this.bookingTitle = '',
+    this.paymentStatus = '',
+    this.address = '',
+    this.minLimit = 0,
+    this.selectedBidRef = '',
+    this.createdAt,
   });
 
   factory ProviderBidModel.fromJson(Map<String, dynamic> json) {
@@ -544,6 +600,7 @@ class ProviderBidModel {
     final schedule = booking['schedule'] is Map
         ? Map<String, dynamic>.from(booking['schedule'])
         : <String, dynamic>{};
+    final rawSelected = booking['selectedBid'];
 
     return ProviderBidModel(
       id: json['_id']?.toString() ?? '',
@@ -558,6 +615,46 @@ class ProviderBidModel {
       estimatedArrival: json['estimatedArrival']?.toString() ?? '',
       message: json['message']?.toString() ?? '',
       status: json['status']?.toString() ?? '',
+      bookingTitle: booking['title']?.toString() ?? '',
+      paymentStatus: booking['paymentStatus']?.toString() ?? '',
+      address: resolveBookingAddress(booking),
+      minLimit: int.tryParse(booking['minLimit']?.toString() ?? '') ?? 0,
+      selectedBidRef: rawSelected is Map
+          ? rawSelected['_id']?.toString() ?? ''
+          : rawSelected?.toString() ?? '',
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
     );
   }
+
+  /// Web isAcceptedBid: status 'selected' or the booking's selectedBid.
+  bool get isSelected =>
+      status.trim().toLowerCase() == 'selected' ||
+      (selectedBidRef.isNotEmpty && selectedBidRef == id);
+
+  /// Customer paid online or chose cash: the API lets the job start.
+  bool get isPaymentReady =>
+      const ['paid', 'cash_pending'].contains(paymentStatus.trim().toLowerCase());
+}
+
+/// Web resolveAddress (TechnicianDashboardView.jsx): location.address, then
+/// location area + district, then the customer's profile address.
+String resolveBookingAddress(Map<String, dynamic> booking) {
+  String str(dynamic v) => v?.toString().trim() ?? '';
+  final loc = booking['location'] is Map
+      ? Map<String, dynamic>.from(booking['location'])
+      : <String, dynamic>{};
+  if (str(loc['address']).isNotEmpty) return str(loc['address']);
+  final locParts =
+      [str(loc['area']), str(loc['district'])].where((v) => v.isNotEmpty);
+  if (locParts.isNotEmpty) return locParts.join(', ');
+  final client = booking['client'] is Map
+      ? Map<String, dynamic>.from(booking['client'])
+      : <String, dynamic>{};
+  final detail = client['profileDetail'] is Map
+      ? Map<String, dynamic>.from(client['profileDetail'])
+      : <String, dynamic>{};
+  if (str(detail['address']).isNotEmpty) return str(detail['address']);
+  return [str(detail['area']), str(detail['district'])]
+      .where((v) => v.isNotEmpty)
+      .join(', ');
 }

@@ -1,9 +1,14 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+
+import '../../core/error/api_error.dart';
+import '../../core/utils/translation_keys.dart';
 
 import '../home/models/available_booking_response_model.dart';
 import 'tracking_repository.dart';
@@ -70,7 +75,7 @@ class _CustomerTrackingMapState extends State<CustomerTrackingMap> {
     final customerPin = LatLng(widget.customerLat, widget.customerLng);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Track Technician')),
+      appBar: AppBar(title: Text(TKeys.trackTechnician.tr)),
       body: Stack(children: [
         FlutterMap(
           mapController: _mapController,
@@ -122,7 +127,7 @@ class _CustomerTrackingMapState extends State<CustomerTrackingMap> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                         decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(4)),
-                        child: const Text('Tech', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold)),
+                        child: Text(TKeys.techShortLabel.tr, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold)),
                       ),
                     ],
                   ),
@@ -145,9 +150,9 @@ class _CustomerTrackingMapState extends State<CustomerTrackingMap> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _LegendRow(color: colors.primary, icon: Icons.home_outlined, label: 'Your Location'),
+                _LegendRow(color: colors.primary, icon: Icons.home_outlined, label: TKeys.yourLocationLabel.tr),
                 const SizedBox(height: 6),
-                _LegendRow(color: Colors.green, icon: Icons.engineering_outlined, label: 'Technician'),
+                _LegendRow(color: Colors.green, icon: Icons.engineering_outlined, label: TKeys.technicianLabel.tr),
               ],
             ),
           ),
@@ -164,12 +169,12 @@ class _CustomerTrackingMapState extends State<CustomerTrackingMap> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8)],
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
-                    SizedBox(width: 8),
-                    Text('Waiting for technician location…', style: TextStyle(fontSize: 13)),
+                    const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+                    const SizedBox(width: 8),
+                    Text(TKeys.waitingTechnicianLocation.tr, style: const TextStyle(fontSize: 13)),
                   ],
                 ),
               ),
@@ -229,20 +234,20 @@ class _TechnicianTrackingMapState extends State<TechnicianTrackingMap> {
     String? error;
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        error = 'Location services are off. Turn them on to share your location.';
+        error = TKeys.locationServicesOff.tr;
       } else {
         var perm = await Geolocator.checkPermission();
         if (perm == LocationPermission.denied) {
           perm = await Geolocator.requestPermission();
         }
         if (perm == LocationPermission.deniedForever) {
-          error = 'Location permission is blocked. Enable it in Settings to share your location.';
+          error = TKeys.locationPermissionBlocked.tr;
         } else if (perm == LocationPermission.denied) {
-          error = 'Location permission denied. Your location is not being shared.';
+          error = TKeys.locationPermissionDeniedMsg.tr;
         }
       }
     } catch (_) {
-      error = 'Could not access your location.';
+      error = TKeys.locationAccessFailed.tr;
     }
     if (!mounted) return;
     if (error != null) {
@@ -264,6 +269,17 @@ class _TechnicianTrackingMapState extends State<TechnicianTrackingMap> {
       setState(() => _myPos = LatLng(pos.latitude, pos.longitude));
       await _repo.updateTechnicianLocation(
           widget.bookingId, pos.latitude, pos.longitude);
+    } on DioException catch (e) {
+      // The server refused (not the assigned technician, job no longer
+      // active, booking gone): stop broadcasting and say why.
+      final code = e.response?.statusCode ?? 0;
+      if (code >= 400 && code < 500 && mounted) {
+        _timer?.cancel();
+        _timer = null;
+        setState(() => _locationError = TKeys.locationSharingStopped
+            .trParams({'msg': apiErrorMessage(e)}));
+      }
+      // Network/server errors: retry on the next tick.
     } catch (_) {
       // Retry on the next tick.
     } finally {
@@ -283,7 +299,7 @@ class _TechnicianTrackingMapState extends State<TechnicianTrackingMap> {
     final customerPin = LatLng(widget.customerLat, widget.customerLng);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Customer Location')),
+      appBar: AppBar(title: Text(TKeys.customerLocationTitle.tr)),
       body: Stack(children: [
         FlutterMap(
           mapController: _mapController,
@@ -338,9 +354,9 @@ class _TechnicianTrackingMapState extends State<TechnicianTrackingMap> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _LegendRow(color: colors.primary, icon: Icons.person_outline, label: 'Customer'),
+                _LegendRow(color: colors.primary, icon: Icons.person_outline, label: TKeys.customerLabel.tr),
                 const SizedBox(height: 6),
-                _LegendRow(color: Colors.green, icon: Icons.engineering_outlined, label: 'You'),
+                _LegendRow(color: Colors.green, icon: Icons.engineering_outlined, label: TKeys.youLabel.tr),
               ],
             ),
           ),
@@ -363,7 +379,7 @@ class _TechnicianTrackingMapState extends State<TechnicianTrackingMap> {
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      _locationError ?? 'Broadcasting location every 5s',
+                      _locationError ?? TKeys.broadcastingLocation.tr,
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),
@@ -472,7 +488,7 @@ class BiddersMapPage extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text('Bidders Map (${biddersWithLocation.length} located)')),
+      appBar: AppBar(title: Text(TKeys.biddersMapTitle.trParams({'count': '${biddersWithLocation.length}'}))),
       body: biddersWithLocation.isEmpty && !hasCustomer
           ? Center(
               child: Column(
@@ -480,7 +496,7 @@ class BiddersMapPage extends StatelessWidget {
                 children: [
                   Icon(Icons.location_off_outlined, size: 48, color: colors.onSurfaceVariant),
                   const SizedBox(height: 12),
-                  const Text('No bidder locations available yet.\nBidders share location when placing a bid.', textAlign: TextAlign.center),
+                  Text(TKeys.noBidderLocations.tr, textAlign: TextAlign.center),
                 ],
               ),
             )
@@ -507,11 +523,11 @@ class BiddersMapPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (hasCustomer) _LegendRow(color: colors.primary, icon: Icons.home_outlined, label: 'Your Location'),
+                      if (hasCustomer) _LegendRow(color: colors.primary, icon: Icons.home_outlined, label: TKeys.yourLocationLabel.tr),
                       if (hasCustomer) const SizedBox(height: 6),
-                      _LegendRow(color: Colors.green, icon: Icons.engineering_outlined, label: 'Selected Bidder'),
+                      _LegendRow(color: Colors.green, icon: Icons.engineering_outlined, label: TKeys.selectedBidderLabel.tr),
                       const SizedBox(height: 6),
-                      _LegendRow(color: Colors.orange, icon: Icons.engineering_outlined, label: 'Bidder'),
+                      _LegendRow(color: Colors.orange, icon: Icons.engineering_outlined, label: TKeys.bidderLabel.tr),
                     ],
                   ),
                 ),

@@ -7,6 +7,8 @@ import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/shimmers/shome_shimmer.dart';
 import '../../sbooking/booking_details_arguments.dart';
+import '../../my_bids/my_bids_page.dart';
+import '../../my_bids/technician_access.dart';
 import '../controllers/shome_controller.dart';
 import '../models/available_booking_response_model.dart';
 import 'widgets/section_header.dart';
@@ -66,10 +68,16 @@ class SHomePage extends GetView<SHomeController> {
                           color: colorScheme.onPrimary,
                         ),
                       ),
+                      const SizedBox(height: 10),
+                      // Web: verification badge in the dashboard header
+                      TechnicianStatusBadge(onColor: colorScheme.onPrimary),
                     ],
                   ),
                 ),
 
+                const SizedBox(height: 16),
+                // Pending / rejected / no plan → Verify & Plan (web NotApprovedNotice)
+                const TechnicianAccessBanner(margin: EdgeInsets.zero),
                 const SizedBox(height: 20),
 
                 SectionHeader(title: TKeys.todayOverview.tr),
@@ -114,6 +122,20 @@ class SHomePage extends GetView<SHomeController> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 12),
+                // Active bids stat + every bid placed (web "My Placed Bids")
+                GestureDetector(
+                  onTap: () async {
+                    await Get.to(() => const MyBidsPage());
+                    await controller.fetchDashboardData();
+                  },
+                  child: _OverviewCard(
+                    title: TKeys.activeBidsStat.tr,
+                    value: '${controller.activeBids.value}',
+                    icon: Icons.gavel_outlined,
+                    actionLabel: TKeys.myBidsTitle.tr,
+                  ),
                 ),
 
                 const SizedBox(height: 24),
@@ -206,11 +228,13 @@ class _OverviewCard extends StatelessWidget {
   final String title;
   final String value;
   final IconData icon;
+  final String? actionLabel;
 
   const _OverviewCard({
     required this.title,
     required this.value,
     required this.icon,
+    this.actionLabel,
   });
 
   @override
@@ -230,7 +254,23 @@ class _OverviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: colorScheme.primary),
+          Row(
+            children: [
+              Icon(icon, color: colorScheme.primary),
+              const Spacer(),
+              if (actionLabel != null) ...[
+                Text(
+                  actionLabel!,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded,
+                    size: 18, color: colorScheme.primary),
+              ],
+            ],
+          ),
           const SizedBox(height: 12),
           Text(
             value,
@@ -324,6 +364,30 @@ class _BookedServiceTile extends StatelessWidget {
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    // Web resolveAddress fallback chain
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 14,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            booking.displayAddress.isNotEmpty
+                                ? booking.displayAddress
+                                : TKeys.addressNotSpecified.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -344,7 +408,8 @@ class _BookedServiceTile extends StatelessWidget {
                       ),
                       if (alreadyBid && booking.myBidPrice != null)
                         Text(
-                          'My bid: ৳${booking.myBidPrice}',
+                          TKeys.myBidPriceLabel
+                              .trParams({'price': '${booking.myBidPrice}'}),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: Colors.green.shade700,
                             fontWeight: FontWeight.w600,

@@ -14,6 +14,33 @@ class MyInstantServicesController extends GetxController {
   final isLoading = false.obs;
   final instantServices = <InstantServiceModel>[].obs;
 
+  // ── Paging (API returns 50 per page) ────────────────────────────────────────
+  static const _pageSize = 50;
+  int _page = 1;
+  final total = 0.obs;
+  final isLoadingMore = false.obs;
+
+  bool get hasMore => instantServices.length < total.value;
+
+  Future<void> loadMore() async {
+    if (!hasMore || isLoadingMore.value || isLoading.value) return;
+    try {
+      isLoadingMore.value = true;
+      final result =
+          await repository.getMyInstantServicesPage(page: _page + 1, limit: _pageSize);
+      if (isClosed) return;
+      _page += 1;
+      total.value = result.total;
+      final known = instantServices.map((e) => e.id).toSet();
+      instantServices.addAll(result.items.where((e) => !known.contains(e.id)));
+      if (result.items.isEmpty) total.value = instantServices.length;
+    } catch (e) {
+      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
+    } finally {
+      if (!isClosed) isLoadingMore.value = false;
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -23,8 +50,11 @@ class MyInstantServicesController extends GetxController {
   Future<void> fetchInstantServices() async {
     try {
       isLoading.value = true;
-      final list = await repository.getMyInstantServices();
-      instantServices.assignAll(list);
+      final result =
+          await repository.getMyInstantServicesPage(limit: _pageSize);
+      _page = 1;
+      total.value = result.total;
+      instantServices.assignAll(result.items);
     } catch (e) {
       AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {

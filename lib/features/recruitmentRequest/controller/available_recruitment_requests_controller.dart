@@ -5,6 +5,7 @@ import '../../../core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../model/recruitment_request_model.dart';
 import '../repository/recruitment_request_repository.dart';
+import '../../my_bids/technician_access.dart';
 
 /// Controller for the technician-facing "Job Openings" browse screen.
 ///
@@ -69,10 +70,15 @@ class AvailableRecruitmentRequestsController extends GetxController {
   Future<void> fetchAvailableRequests() async {
     try {
       isLoading.value = true;
+      TechnicianAccessController.ensure().load();
       final list = await repository.getAvailableRecruitmentRequests();
       availableRequests.assignAll(list);
     } catch (e) {
-      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
+      availableRequests.clear();
+      // Not approved / no plan: the page banner explains it
+      if (!isTechnicianAccessError(e)) {
+        AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
+      }
     } finally {
       isLoading.value = false;
     }
@@ -128,7 +134,8 @@ class AvailableRecruitmentRequestsController extends GetxController {
 
       return true;
     } catch (e) {
-      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
+      // Verification / subscription refusals point to Verify & Plan
+      showBidError(e);
       return false;
     } finally {
       isSubmittingBid.value = false;

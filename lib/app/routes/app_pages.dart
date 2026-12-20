@@ -3,6 +3,7 @@ import 'package:kaj_ache/features/about_us/binding/about_us_binding.dart';
 import 'package:kaj_ache/features/about_us/view/about_us_page.dart';
 import 'package:kaj_ache/features/support_chat/binding/support_chat_binding.dart';
 import 'package:kaj_ache/features/support_chat/view/support_chat_page.dart';
+import 'package:kaj_ache/features/account/views/change_password_page.dart';
 import 'package:kaj_ache/features/auth/views/forgot_password.dart';
 import 'package:kaj_ache/features/auth/views/forgot_password_email_page.dart';
 import 'package:kaj_ache/features/auth/views/otp_page.dart';
@@ -111,6 +112,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.forgotPassword,
       page: () => ForgotPassword(),
+    ),
+    GetPage(
+      name: AppRoutes.changePassword,
+      page: () => const ChangePasswordPage(),
     ),
 
     GetPage(

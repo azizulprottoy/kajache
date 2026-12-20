@@ -5,6 +5,7 @@ import '../home/models/available_booking_response_model.dart';
 import 'booking_details_arguments.dart';
 import '../../core/utils/translation_keys.dart';
 import 'booking_details_repository.dart';
+import '../my_bids/technician_access.dart';
 
 
 class BookingDetailsController extends GetxController {
@@ -16,6 +17,7 @@ class BookingDetailsController extends GetxController {
   final RxBool isMarkingCash = false.obs;
   final RxBool isCancellingBid = false.obs;
   final RxBool isRespondingReassignment = false.obs;
+  final RxBool isStartingJob = false.obs;
   final Rxn<AvailableBookingModel> booking =
       Rxn<AvailableBookingModel>();
 
@@ -85,20 +87,21 @@ class BookingDetailsController extends GetxController {
       await fetchBooking();
       return true;
     } catch (error) {
-      AppServices.showApiError(error);
+      // Verification / subscription refusals point to Verify & Plan
+      showBidError(error);
       return false;
     } finally {
       if (!isClosed) isBidLoading.value = false;
     }
   }
 
-  Future<bool> cancelBid({String reason = ''}) async {
-    if (isCancellingBid.value) return false;
+  Future<bool> cancelBid({required String reason}) async {
+    if (isCancellingBid.value || reason.trim().isEmpty) return false;
     isCancellingBid.value = true;
     try {
       await _repository.cancelBid(bookingId, reason: reason);
       await fetchBooking();
-      AppServices.showSuccess('Bid cancelled.', title: TKeys.success.tr);
+      AppServices.showSuccess(TKeys.bidCancelledMsg.tr, title: TKeys.success.tr);
       return true;
     } catch (e) {
       AppServices.showApiError(e);
@@ -120,6 +123,31 @@ class BookingDetailsController extends GetxController {
       return false;
     } finally {
       if (!isClosed) isRespondingReassignment.value = false;
+    }
+  }
+
+  /// Selected technician starts the job (API confirmJobAcceptance needs
+  /// paymentStatus 'paid' or 'cash_pending').
+  Future<void> confirmStartJob() async {
+    final current = booking.value;
+    if (current == null || isStartingJob.value) return;
+    final ok = await AppServices.showConfirm(
+      title: TKeys.startBookingConfirm.tr,
+      message: TKeys.startJobConfirmMsg.tr,
+      confirmText: TKeys.startJob.tr,
+      cancelText: TKeys.cancel.tr,
+    );
+    if (ok != true) return;
+    isStartingJob.value = true;
+    try {
+      await _repository.startJob(bookingId);
+      await fetchBooking();
+      AppServices.showSuccess(TKeys.jobStartedMsg.tr, title: TKeys.success.tr);
+    } catch (e) {
+      AppServices.showApiError(e);
+      await fetchBooking();
+    } finally {
+      if (!isClosed) isStartingJob.value = false;
     }
   }
 

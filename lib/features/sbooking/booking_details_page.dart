@@ -50,7 +50,7 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
               const SizedBox(height: 20),
               _SectionTitle(
                 icon: Icons.gavel_outlined,
-                title: "Submitted bids",
+                title: TKeys.submittedBids.tr,
                 count: booking.bids.length,
               ),
               const SizedBox(height: 10),
@@ -65,7 +65,9 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                 ),
 
               // Reassignment offer — technician accept/decline
-              if (booking.status == 'pending_reassignment') ...[
+              // Web hasReassignmentOffer: booking AND this technician's bid
+              // are pending_reassignment (TechnicianGigDetailsView.jsx)
+              if (booking.hasReassignmentOffer) ...[
                 const SizedBox(height: 20),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -80,12 +82,12 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                       Row(children: [
                         Icon(Icons.assignment_late_outlined, color: Colors.orange.shade700),
                         const SizedBox(width: 8),
-                        Text('Job Reassigned to You',
+                        Text(TKeys.jobReassignedTitle.tr,
                             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold, color: Colors.orange.shade800)),
                       ]),
                       const SizedBox(height: 6),
-                      Text('Previous technician cancelled. Accept to take this job.',
+                      Text(TKeys.jobReassignedMsg.tr,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.orange.shade700)),
                       const SizedBox(height: 14),
                       Obx(() => Row(children: [
@@ -97,7 +99,7 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                             style: OutlinedButton.styleFrom(foregroundColor: Colors.red,
                                 side: const BorderSide(color: Colors.red),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                            child: const Text('Decline'),
+                            child: Text(TKeys.declineOffer.tr),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -108,7 +110,7 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                                 : () => controller.respondReassignment(accept: true),
                             style: FilledButton.styleFrom(backgroundColor: Colors.green,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                            child: const Text('Accept Job'),
+                            child: Text(TKeys.acceptJob.tr),
                           ),
                         ),
                       ])),
@@ -146,6 +148,51 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                 ),
               ],
 
+              // Start job (web canStart: selected + bid_selected + paid/cash)
+              if (booking.isMyBidSelected &&
+                  booking.status.trim().toLowerCase() == 'bid_selected') ...[
+                const SizedBox(height: 20),
+                if (booking.isPaymentReady)
+                  Obx(() => SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: controller.isStartingJob.value
+                              ? null
+                              : controller.confirmStartJob,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(52),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                          ),
+                          icon: controller.isStartingJob.value
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: Colors.white))
+                              : const Icon(Icons.play_arrow_rounded),
+                          label: Text(controller.isStartingJob.value
+                              ? TKeys.startingJob.tr
+                              : TKeys.startJob.tr),
+                        ),
+                      ))
+                else
+                  _Notice(
+                    icon: Icons.hourglass_top_rounded,
+                    color: Colors.amber,
+                    text: TKeys.waitingCustomerPayment.tr,
+                  ),
+              ],
+              if (booking.isMyBidSelected &&
+                  booking.status.trim().toLowerCase() == 'in_progress') ...[
+                const SizedBox(height: 20),
+                _Notice(
+                  icon: Icons.schedule_rounded,
+                  color: Colors.green,
+                  text: TKeys.jobInProgressNotice.tr,
+                ),
+              ],
+
               // Technician cancel bid — only the selected technician, when bid_selected
               if (booking.status == 'bid_selected' && booking.isMyBidSelected) ...[
                 const SizedBox(height: 20),
@@ -158,7 +205,7 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                     icon: controller.isCancellingBid.value
                         ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.cancel_outlined),
-                    label: const Text('Cancel Bid'),
+                    label: Text(TKeys.cancelBidAction.tr),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.red,
                       side: const BorderSide(color: Colors.red),
@@ -169,10 +216,12 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                 )),
               ],
 
-              // Navigate to customer location map
+              // Navigate to customer / share live location — web
+              // canShareLocation: selected provider, bid_selected/in_progress
               if (booking.locationLat != null &&
-                  (booking.status == 'bidding_open' ||
-                      booking.status == 'bid_selected' ||
+                  booking.locationLng != null &&
+                  booking.isMyBidSelected &&
+                  (booking.status == 'bid_selected' ||
                       booking.status == 'in_progress')) ...[
                 const SizedBox(height: 20),
                 SizedBox(
@@ -193,7 +242,7 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     icon: const Icon(Icons.map_outlined),
-                    label: const Text('Navigate to Customer'),
+                    label: Text(TKeys.navigateToCustomer.tr),
                   ),
                 ),
               ],
@@ -218,7 +267,7 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
                       },
                     ),
                     icon: const Icon(Icons.chat_bubble_outline),
-                    label: const Text('Chat with Customer'),
+                    label: Text(TKeys.chatWithCustomer.tr),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -295,7 +344,8 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
       }),
       bottomNavigationBar: Obx(() {
         final booking = controller.booking.value;
-        if (booking == null || booking.status != 'bidding_open') {
+        // Web canBid: bidding_open AND (no bid yet OR bid still editable)
+        if (booking == null || !booking.canPlaceOrEditBid) {
           return const SizedBox.shrink();
         }
         return SafeArea(
@@ -318,32 +368,43 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
 
   void _showCancelDialog(BuildContext context) {
     final reasonCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel Bid'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('⚠️ You will receive a strike and lose 20 reward points.',
-              style: TextStyle(color: Colors.red, fontSize: 13)),
-          const SizedBox(height: 12),
-          TextField(
-            controller: reasonCtrl,
-            maxLines: 3,
-            decoration: const InputDecoration(
-              hintText: 'Reason for cancellation (required)',
-              border: OutlineInputBorder(),
+        title: Text(TKeys.cancelBidAction.tr),
+        content: Form(
+          key: formKey,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(TKeys.cancelBidWarning.tr,
+                style: const TextStyle(color: Colors.red, fontSize: 13)),
+            const SizedBox(height: 12),
+            // Reason is required, like the web
+            TextFormField(
+              controller: reasonCtrl,
+              maxLines: 3,
+              validator: (v) => (v ?? '').trim().isEmpty
+                  ? TKeys.cancelBidReasonRequired.tr
+                  : null,
+              decoration: InputDecoration(
+                hintText: TKeys.cancelBidReasonHint.tr,
+                border: const OutlineInputBorder(),
+              ),
             ),
-          ),
-        ]),
+          ]),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: Text(TKeys.back.tr)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+              final reason = reasonCtrl.text.trim();
               Navigator.pop(ctx);
-              controller.cancelBid(reason: reasonCtrl.text.trim());
+              controller.cancelBid(reason: reason);
             },
-            child: const Text('Confirm Cancel'),
+            child: Text(TKeys.confirmCancelBid.tr),
           ),
         ],
       ),
@@ -360,6 +421,7 @@ class BookingDetailsPage extends GetView<BookingDetailsController> {
       backgroundColor: Colors.transparent,
       builder: (_) => _BidSheet(
         isEditMode: booking.hasBid,
+        minLimit: booking.minLimit,
         initialPrice: booking.myBidPrice,
         initialEta: booking.myBidEstimatedArrival,
         initialMessage: booking.myBidMessage,
@@ -450,9 +512,7 @@ class _BookingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final location = [booking.address, booking.district]
-        .where((part) => part.trim().isNotEmpty)
-        .join(', ');
+    final location = booking.displayAddress;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -669,12 +729,14 @@ class _BidCard extends StatelessWidget {
 
 class _BidSheet extends StatefulWidget {
   final bool isEditMode;
+  final int minLimit;
   final int? initialPrice;
   final String? initialEta;
   final String? initialMessage;
 
   const _BidSheet({
     required this.isEditMode,
+    required this.minLimit,
     this.initialPrice,
     this.initialEta,
     this.initialMessage,
@@ -693,10 +755,15 @@ class _BidSheetState extends State<_BidSheet> {
   @override
   void initState() {
     super.initState();
+    // Web BidForm: price defaults to the job's minimum, arrival to "30 mins"
     _price = TextEditingController(
-      text: widget.initialPrice?.toString() ?? '',
+      text: widget.initialPrice?.toString() ??
+          (widget.minLimit > 0 ? '${widget.minLimit}' : ''),
     );
-    _eta = TextEditingController(text: widget.initialEta ?? '');
+    final eta = widget.initialEta?.trim() ?? '';
+    _eta = TextEditingController(
+      text: eta.isNotEmpty ? eta : TKeys.defaultEta.tr,
+    );
     _message = TextEditingController(text: widget.initialMessage ?? '');
   }
 
@@ -706,16 +773,6 @@ class _BidSheetState extends State<_BidSheet> {
     _eta.dispose();
     _message.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-    if (picked != null && mounted) {
-      _eta.text = picked.format(context);
-    }
   }
 
   Future<void> _submit() async {
@@ -782,12 +839,21 @@ class _BidSheetState extends State<_BidSheet> {
                     keyboardType: TextInputType.number,
                     validator: (value) {
                       final amount = double.tryParse(value?.trim() ?? '');
-                      return amount == null || amount <= 0
-                          ? TKeys.enterBidPriceError.tr
-                          : null;
+                      if (amount == null || amount <= 0) {
+                        return TKeys.enterBidPriceError.tr;
+                      }
+                      // API rejects bids below the job's minimum (web BidForm)
+                      if (amount < widget.minLimit) {
+                        return TKeys.bidMinPriceError
+                            .trParams({'min': '${widget.minLimit}'});
+                      }
+                      return null;
                     },
                     decoration: InputDecoration(
-                      labelText: TKeys.bidPrice.tr,
+                      labelText: widget.minLimit > 0
+                          ? TKeys.yourPriceMin
+                              .trParams({'min': '${widget.minLimit}'})
+                          : TKeys.bidPrice.tr,
                       prefixText: '৳ ',
                       prefixIcon: const Icon(Icons.currency_exchange),
                       border: const OutlineInputBorder(),
@@ -796,14 +862,13 @@ class _BidSheetState extends State<_BidSheet> {
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _eta,
-                    readOnly: true,
-                    onTap: _pickTime,
                     validator: (value) =>
                         value == null || value.trim().isEmpty
-                            ? TKeys.selectEstimatedTimeError.tr
+                            ? TKeys.enterEtaError.tr
                             : null,
                     decoration: InputDecoration(
                       labelText: TKeys.estimatedArrival.tr,
+                      hintText: TKeys.etaHint.tr,
                       prefixIcon: const Icon(Icons.access_time_outlined),
                       border: const OutlineInputBorder(),
                     ),
@@ -862,6 +927,38 @@ class _BidSheetState extends State<_BidSheet> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  final IconData icon;
+  final MaterialColor color;
+  final String text;
+
+  const _Notice({required this.icon, required this.color, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: color.shade50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.shade200),
+      ),
+      child: Row(children: [
+        Icon(icon, color: color.shade700, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+                color: color.shade900, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ]),
     );
   }
 }

@@ -28,7 +28,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
   bool isLoading = false;
 
   final _repository = AuthRepository();
-  // Email + verified code from the OTP page
+  // Email/phone + verified code from the OTP page
   ResetPasswordArgument? _resetArgument;
 
   @override
@@ -64,12 +64,14 @@ class _ForgotPasswordState extends State<ForgotPassword> {
 
     try {
       await _repository.resetPassword(
-        reset.email,
+        reset.identifier,
         reset.code,
         newPasswordController.text,
       );
     } catch (e) {
-      AppServices.showError(apiErrorMessage(e, fallback: 'Could not reset the password'));
+      AppServices.showError(
+        apiErrorMessage(e, fallback: TKeys.couldNotResetPassword.tr),
+      );
       return;
     } finally {
       if (mounted) {

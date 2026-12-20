@@ -14,6 +14,7 @@ class AppRoutes {
   static const otpPage = '/otpPage';
   static const forgotPasswordEmail = '/forgotPasswordEmail';
   static const forgotPassword = '/forgotPassword';
+  static const changePassword = '/changePassword';
   static const myProfile = '/myProfile';
   static const editProfile = '/editProfile';
   static const completeProfile = '/completeProfile';

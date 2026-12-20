@@ -9,6 +9,7 @@ import '../../instantService/model/instant_service_model.dart';
 import '../../instantService/repository/instant_service_repository.dart';
 import '../../recruitmentRequest/model/recruitment_request_model.dart';
 import '../../recruitmentRequest/repository/recruitment_request_repository.dart';
+import '../../my_bids/technician_access.dart';
 
 /// Controller for the technician (service-provider) home dashboard.
 ///
@@ -50,6 +51,8 @@ class SHomeController extends GetxController {
   Future<void> fetchDashboardData() {
     isLoading.value = true;
 
+    // Verification / subscription status for the not-approved banner
+    TechnicianAccessController.ensure().load();
     _fetchInstantAndRecruitment();
     return _repository.getDashboard().then(_applyDashboard).catchError((error) {
       AppServices.showError(apiErrorMessage(error), title: 'error'.tr);
@@ -59,16 +62,19 @@ class SHomeController extends GetxController {
   }
 
   Future<void> _fetchInstantAndRecruitment() async {
-    try {
-      final results = await Future.wait([
-        _instantRepo.getAvailableInstantServices(),
-        _recruitRepo.getAvailableRecruitmentRequests(),
-      ]);
-      if (!isClosed) {
-        instantServices.assignAll(results[0] as List<InstantServiceModel>);
-        recruitmentRequests.assignAll(results[1] as List<RecruitmentRequestModel>);
-      }
-    } catch (_) {}
+    // 403 for technicians who aren't approved yet: the banner explains it
+    await Future.wait([
+      _instantRepo.getAvailableInstantServices().then((list) {
+        if (!isClosed) instantServices.assignAll(list);
+      }).catchError((_) {
+        if (!isClosed) instantServices.clear();
+      }),
+      _recruitRepo.getAvailableRecruitmentRequests().then((list) {
+        if (!isClosed) recruitmentRequests.assignAll(list);
+      }).catchError((_) {
+        if (!isClosed) recruitmentRequests.clear();
+      }),
+    ]);
   }
 
   void _applyDashboard(SHomeDashboardModel dashboard) {

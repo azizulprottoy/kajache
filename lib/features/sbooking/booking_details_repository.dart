@@ -76,6 +76,12 @@ class BookingDetailsRepository {
     await _dio.post(ApiEndpoints.markCashReceived(bookingId));
   }
 
+  /// POST /booking/:id/accept: the selected technician starts the job.
+  Future<void> startJob(String bookingId) async {
+    await _requireConnection();
+    await _dio.post(ApiEndpoints.acceptBooking(bookingId));
+  }
+
   Future<void> cancelBid(String bookingId, {String reason = ''}) async {
     await _requireConnection();
     await _dio.post(ApiEndpoints.technicianCancelBid(bookingId),

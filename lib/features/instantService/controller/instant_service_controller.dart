@@ -9,6 +9,7 @@ import 'package:kaj_ache/core/utils/app_services.dart';
 import 'package:kaj_ache/shared/widgets/app_image_picker.dart';
 
 import '../../../app/routes/app_routes.dart';
+import '../../../core/network/geo_repository.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../home/models/category_response_model.dart';
@@ -46,7 +47,9 @@ class InstantServiceController extends GetxController {
   final priceMinController = TextEditingController();
   final priceMaxController = TextEditingController();
   final addressController = TextEditingController();
-  final districtController = TextEditingController();
+  /// District comes from the /districts list (same dropdown as the web).
+  final districts = <GeoModel>[].obs;
+  final selectedDistrict = RxnString();
   final dateController = TextEditingController();
 
   final RxnDouble pickedLat = RxnDouble();
@@ -81,6 +84,16 @@ class InstantServiceController extends GetxController {
     }
 
     _fetchCategories();
+    _fetchDistricts();
+  }
+
+  Future<void> _fetchDistricts() async {
+    try {
+      final list = await GeoRepository().getDistricts();
+      if (!isClosed) districts.assignAll(list);
+    } catch (_) {
+      // Non-fatal: the district is optional
+    }
   }
 
   Future<void> _fetchCategories() async {
@@ -97,7 +110,6 @@ class InstantServiceController extends GetxController {
     priceMinController.dispose();
     priceMaxController.dispose();
     addressController.dispose();
-    districtController.dispose();
     dateController.dispose();
     super.onClose();
   }
@@ -140,6 +152,12 @@ class InstantServiceController extends GetxController {
     final priceMin = int.tryParse(priceMinController.text.trim()) ?? 0;
     final priceMax = int.tryParse(priceMaxController.text.trim()) ?? 0;
 
+    // Same as the web: both prices must be above zero
+    if (priceMin <= 0 || priceMax <= 0) {
+      AppServices.showWarning(TKeys.enterPrice.tr, title: TKeys.validation.tr);
+      return;
+    }
+
     if (priceMin > priceMax) {
       AppServices.showWarning(TKeys.invalidPriceRangeError.tr, title: TKeys.validation.tr);
       return;
@@ -172,7 +190,7 @@ class InstantServiceController extends GetxController {
           address: addressController.text.trim(),
           // Empty city is omitted; the backend defaults it to Dhaka
           city: '',
-          district: districtController.text.trim(),
+          district: selectedDistrict.value ?? '',
           lat: pickedLat.value,
           lng: pickedLng.value,
         ),

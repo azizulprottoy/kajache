@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:kaj_ache/core/error/api_error.dart';
 import 'package:flutter/material.dart';
@@ -69,6 +71,49 @@ class MyInstantServiceDetailsController extends GetxController {
   int get platformFee => instantService.value?.platformFee ?? 0;
 
   InstantServiceBidModel? get selectedBid => instantService.value?.selectedBid;
+
+  // ── Auto-refresh ────────────────────────────────────────────────────────────
+  // Like the web, reload every 8s until the job is final, silently (no
+  // spinner, no error toasts) so open sheets and typed text are untouched.
+  static const _refreshInterval = Duration(seconds: 8);
+  static const _finalStatuses = {'completed', 'cancelled'};
+  Timer? _refreshTimer;
+  bool _isRefreshing = false;
+
+  void _syncAutoRefresh() {
+    final s = _status;
+    final live = !isClosed && s.isNotEmpty && !_finalStatuses.contains(s);
+    if (live) {
+      _refreshTimer ??=
+          Timer.periodic(_refreshInterval, (_) => _silentRefresh());
+    } else {
+      _refreshTimer?.cancel();
+      _refreshTimer = null;
+    }
+  }
+
+  Future<void> _silentRefresh() async {
+    if (_isRefreshing || isClosed || isLoading.value || instantServiceId.isEmpty) return;
+    _isRefreshing = true;
+    try {
+      final result = await repository.getInstantService(instantServiceId);
+      if (isClosed) return;
+      instantService.value = result;
+      _checkReviewed();
+    } catch (_) {
+      // Ignore: the next tick (or pull-to-refresh) tries again.
+    } finally {
+      _isRefreshing = false;
+      _syncAutoRefresh();
+    }
+  }
+
+  @override
+  void onClose() {
+    _refreshTimer?.cancel();
+    _refreshTimer = null;
+    super.onClose();
+  }
 
   @override
   void onInit() {
@@ -146,12 +191,16 @@ class MyInstantServiceDetailsController extends GetxController {
     try {
       isLoading.value = true;
       final result = await repository.getInstantService(instantServiceId);
+      if (isClosed) return;
       instantService.value = result;
       _checkReviewed();
     } catch (e) {
       AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
-      isLoading.value = false;
+      if (!isClosed) {
+        isLoading.value = false;
+        _syncAutoRefresh();
+      }
     }
   }
 

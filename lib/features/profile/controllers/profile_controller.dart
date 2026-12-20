@@ -309,14 +309,17 @@ class ProfileController extends GetxController {
     if (!formKey.currentState!.validate()) return;
 
     if (selectedDistrict.value == null) {
-      AppServices.showWarning('Please select a district', title: 'Missing');
+      AppServices.showWarning(
+        TKeys.selectDistrictWarning.tr,
+        title: TKeys.missingInfo.tr,
+      );
       return;
     }
 
     if (isServiceProvider && selectedCategory.value == null) {
       AppServices.showWarning(
-        'Please select a service category',
-        title: 'Missing',
+        TKeys.selectServiceCategoryWarning.tr,
+        title: TKeys.missingInfo.tr,
       );
       return;
     }

@@ -9,6 +9,8 @@ class ApiEndpoints {
   static const String resetPassword = '/auth/reset-password';
   static const String googleAuthConfig = '/auth/google/config';
   static const String googleAuth = '/auth/google';
+  // Public integration settings (password-reset OTP channel)
+  static const String integrationsPublic = '/integrations/public';
 
   // Payment gateways (EPS / bKash redirect checkout)
   static const String gatewayAvailability = '/gateway/availability';
@@ -19,6 +21,7 @@ class ApiEndpoints {
   static const String myInvoices = '/invoice/my';
   static String invoiceById(String id) => '/invoice/$id';
   static String invoiceHtml(String id) => '/invoice/$id/html';
+  static String invoicePdf(String id) => '/invoice/$id/pdf';
   static String legalPage(String slug) => '/legal-pages/public/$slug';
 
   // Technician verification documents + monthly subscription (bidding gate)

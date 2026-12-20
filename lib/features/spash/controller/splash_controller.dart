@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 
 import '../../../app/routes/app_routes.dart';
 import '../../../core/auth/auth_session.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/utils/app_services.dart';
 import '../../../core/notifications/push_notification_service.dart';
 import '../../../core/storage/local_storage_service.dart';
 import '../../../core/storage/secure_storage_service.dart';
@@ -19,6 +21,12 @@ class SplashController extends GetxController {
       await _secureStorage.deleteToken();
       token = null;
     }
+    if (token != null && token.isNotEmpty && await _isStaffSession()) {
+      // Staff accounts use the admin dashboard; drop sessions saved before
+      // the app refused them at login
+      await AppServices.clearSession(unregisterPush: false);
+      token = null;
+    }
     if (token != null && token.isNotEmpty) {
       AuthSession.signedIn.value = true;
       final userType = _localStorage.read<String>('user_type');
@@ -30,6 +38,24 @@ class SplashController extends GetxController {
       // Guests browse the customer home; login is in the app bar
       AuthSession.signedIn.value = false;
       Get.offAllNamed(AppRoutes.main, arguments: UserType.buyer);
+    }
+  }
+
+  /// True only when the server says the account is not a customer or
+  /// technician. Offline / errors keep the session (checked again at login).
+  Future<bool> _isStaffSession() async {
+    try {
+      final res = await ApiClient.instance
+          .get('/profile/me')
+          .timeout(const Duration(seconds: 5));
+      final data = res.data is Map ? res.data['data'] : null;
+      final model = data is Map ? data['roleModelName']?.toString() : null;
+      return model != null &&
+          model.isNotEmpty &&
+          model != 'CustomerProfile' &&
+          model != 'TechnicianProfile';
+    } catch (_) {
+      return false;
     }
   }
 }

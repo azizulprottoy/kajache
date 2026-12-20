@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../verification/verification_page.dart';
 
+import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/shimmers/profile_shimmer.dart';
@@ -224,6 +225,25 @@ class MyProfilePage extends GetView<ProfileController> {
                         ),
                       ),
                     ],
+                    // Change password (web: Profile > Security)
+                    const SizedBox(height: 16),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: BorderSide(color: colorScheme.outlineVariant),
+                      ),
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.lock_reset_outlined,
+                          color: colorScheme.primary,
+                        ),
+                        title: Text(TKeys.changePassword.tr),
+                        subtitle: Text(TKeys.changePasswordSubtitle.tr),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Get.toNamed(AppRoutes.changePassword),
+                      ),
+                    ),
                     const SizedBox(height: 24),
                     SizedBox(
                       width: double.infinity,

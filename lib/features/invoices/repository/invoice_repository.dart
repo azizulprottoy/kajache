@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
@@ -77,6 +79,29 @@ class InvoiceRepository {
     await _ensureConnected();
     final response = await _dio.get(ApiEndpoints.invoiceByPayment(paymentId));
     return _parseSingle(response.data);
+  }
+
+  /// The invoice as a PDF file (same file the web's "Download PDF" saves).
+  Future<Uint8List> downloadInvoicePdf(String id) async {
+    await _ensureConnected();
+    final response = await _dio.get<List<int>>(
+      ApiEndpoints.invoicePdf(id),
+      queryParameters: {'download': '1'},
+      options: Options(responseType: ResponseType.bytes),
+    );
+    final data = response.data;
+    if (data == null || data.isEmpty) throw Exception('Empty invoice file');
+    return Uint8List.fromList(data);
+  }
+
+  /// Printable HTML version of the invoice (web: print / preview).
+  Future<String> getInvoiceHtml(String id) async {
+    await _ensureConnected();
+    final response = await _dio.get<String>(
+      ApiEndpoints.invoiceHtml(id),
+      options: Options(responseType: ResponseType.plain),
+    );
+    return response.data ?? '';
   }
 
   InvoiceModel _parseSingle(dynamic body) {

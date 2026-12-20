@@ -6,6 +6,7 @@ import 'package:kaj_ache/core/utils/app_services.dart';
 import '../../../core/utils/translation_keys.dart';
 import '../model/instant_service_model.dart';
 import '../repository/instant_service_repository.dart';
+import '../../my_bids/technician_access.dart';
 
 /// Technician-side controller for browsing open instant services and
 /// placing bids. Mirrors the pattern in
@@ -55,16 +56,27 @@ class AvailableInstantServicesController extends GetxController {
   }
 
   Future<void> fetchAvailableInstantServices() async {
+    isLoading.value = true;
+    TechnicianAccessController.ensure().load();
+    // Loaded separately: an unapproved technician gets 403 on the open list
+    // but should still see jobs they were already selected for.
     try {
-      isLoading.value = true;
-      final results = await Future.wait([
-        repository.getAvailableInstantServices(),
-        repository.getMyInstantJobs(),
+      await Future.wait([
+        repository.getAvailableInstantServices().then((list) {
+          instantServices.assignAll(list);
+        }).catchError((Object e) {
+          instantServices.clear();
+          // Not approved / no plan: the page banner explains it
+          if (!isTechnicianAccessError(e)) {
+            AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
+          }
+        }),
+        repository.getMyInstantJobs().then((list) {
+          myJobs.assignAll(list);
+        }).catchError((Object e) {
+          AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
+        }),
       ]);
-      instantServices.assignAll(results[0]);
-      myJobs.assignAll(results[1]);
-    } catch (e) {
-      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
     } finally {
       isLoading.value = false;
     }
@@ -114,7 +126,8 @@ class AvailableInstantServicesController extends GetxController {
       await fetchAvailableInstantServices();
       return true;
     } catch (e) {
-      AppServices.showError(apiErrorMessage(e), title: TKeys.error.tr);
+      // Verification / subscription refusals point to Verify & Plan
+      showBidError(e);
       return false;
     } finally {
       isBidLoading.value = false;

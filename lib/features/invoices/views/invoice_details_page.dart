@@ -48,6 +48,8 @@ class InvoiceDetailsPage extends GetView<InvoiceDetailsController> {
             children: [
               _HeaderCard(invoice: invoice),
               const SizedBox(height: 14),
+              _FileActions(controller: controller),
+              const SizedBox(height: 14),
               _DetailsCard(invoice: invoice),
               const SizedBox(height: 14),
               _ItemsCard(invoice: invoice),
@@ -64,6 +66,46 @@ class InvoiceDetailsPage extends GetView<InvoiceDetailsController> {
 }
 
 // ── Building blocks ─────────────────────────────────────────────────────────
+
+/// Download PDF + preview/print, like the web invoice page.
+class _FileActions extends StatelessWidget {
+  final InvoiceDetailsController controller;
+
+  const _FileActions({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget spinner() => const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        );
+
+    return Obx(() {
+      final downloading = controller.isDownloading.value;
+      final previewing = controller.isOpeningPreview.value;
+      return Row(
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: downloading ? null : controller.downloadPdf,
+              icon: downloading ? spinner() : const Icon(Icons.download_rounded),
+              label: Text(TKeys.invoiceDownloadPdf.tr),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: previewing ? null : controller.openPreview,
+              icon: previewing ? spinner() : const Icon(Icons.print_outlined),
+              label: Text(TKeys.invoicePreview.tr),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+}
 
 class _Card extends StatelessWidget {
   final Widget child;

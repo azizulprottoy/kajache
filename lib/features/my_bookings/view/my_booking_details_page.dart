@@ -7,6 +7,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/app_services.dart';
 import '../../../core/utils/media_url_helper.dart';
 import '../../../core/utils/translation_keys.dart';
+import '../../../shared/widgets/booking_status_helper.dart';
 import '../../../shared/widgets/common_app_bar.dart';
 import '../../home/models/available_booking_response_model.dart';
 import '../controller/my_booking_details_controller.dart';
@@ -25,7 +26,7 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: CommonAppBar(
-        title: "booking details",
+        title: TKeys.bookingDetailsTitle.tr,
         showLanguageToggle: true,
       ),
       bottomNavigationBar: Obx(() {
@@ -35,8 +36,16 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
         final status = booking.status.trim().toLowerCase();
         final showCancel = status == 'bid_selected';
         final showCancelRequest = controller.canCancelRequest;
+        // Like the web: chat is available whenever a technician was selected;
+        // the chat page itself goes read-only once the booking is closed.
         final showChat = controller.selectedBidId != null &&
-            ['bid_selected', 'in_progress', 'completed'].contains(status);
+            const [
+              'bid_selected',
+              'in_progress',
+              'completed',
+              'cancelled',
+              'pending_reassignment',
+            ].contains(status);
 
         if (showCancelRequest) {
           return SafeArea(
@@ -80,8 +89,8 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                           : () async {
                               final reason = await _promptReason(
                                 context,
-                                'Cancel Booking',
-                                'Why are you cancelling? (Payment non-refundable)',
+                                TKeys.cancelBookingTitle.tr,
+                                TKeys.cancelBookingReasonHint.tr,
                               );
                               if (reason == null) return;
                               await controller.cancelBid(reason: reason);
@@ -89,7 +98,7 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                       icon: controller.isCancellingBid.value
                           ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.cancel_outlined, size: 18),
-                      label: const Text('Cancel'),
+                      label: Text(TKeys.cancel.tr),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: colorScheme.error,
                         side: BorderSide(color: colorScheme.error),
@@ -111,7 +120,7 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                         },
                       ),
                       icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                      label: const Text('Chat'),
+                      label: Text(TKeys.chat.tr),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -160,10 +169,12 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                 _PaymentDueBanner(controller: controller),
               ],
 
-              if (controller.isCashPending) ...[
+              if (controller.isCashPending && !booking.cashReceived) ...[
                 const SizedBox(height: 14),
                 _CashPendingBanner(amount: controller.basePaymentAmount),
               ],
+
+              ..._statusBanners(booking),
 
 
               // Track Technician button (shown when in_progress and booking has coordinates)
@@ -185,7 +196,7 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                       ),
                     ),
                     icon: const Icon(Icons.map_outlined),
-                    label: const Text('Track Technician'),
+                    label: Text(TKeys.trackTechnician.tr),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -195,7 +206,16 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
               ],
 
 
-              if (booking.status.trim().toLowerCase() == 'in_progress') ...[
+              if (controller.isAwaitingPaymentToComplete) ...[
+                const SizedBox(height: 14),
+                _NoticeBanner(
+                  icon: Icons.info_outline,
+                  color: const Color(0xFFD97706),
+                  text: TKeys.awaitingPaymentToCompleteMsg.tr,
+                ),
+              ],
+
+              if (controller.canComplete) ...[
                 const SizedBox(height: 14),
                 Obx(
                   () => SizedBox(
@@ -228,8 +248,8 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                           : const Icon(Icons.task_alt_rounded),
                       label: Text(
                         controller.isCompletingTask.value
-                            ? 'Completing...'
-                            : 'Task Completed',
+                            ? TKeys.completing.tr
+                            : TKeys.taskCompleted.tr,
                       ),
                     ),
                   ),
@@ -245,8 +265,7 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                 ),
               ],
 
-              if (booking.status.trim().toLowerCase() == 'completed' &&
-                  controller.assignedTechnicianId != null) ...[
+              if (controller.canReport) ...[
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
@@ -268,9 +287,19 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                 ),
               ],
 
+              if (controller.isCancellationLocked) ...[
+                const SizedBox(height: 14),
+                _NoticeBanner(
+                  icon: Icons.lock_outline,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  text: TKeys.cancellationLockedMsg.tr,
+                ),
+              ],
+
+              const SizedBox(height: 14),
               _SectionTitle(
                 icon: Icons.gavel_outlined,
-                title: "Submitted bids",
+                title: TKeys.submittedBids.tr,
                 count: booking.bids.length,
               ),
               // View on map button — always shown if booking has coordinates
@@ -289,8 +318,8 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
                     icon: const Icon(Icons.map_rounded, size: 18),
                     label: Text(
                       booking.bids.any((b) => b.providerLat != null)
-                          ? 'View My Location & Bidders on Map'
-                          : 'View My Location on Map',
+                          ? TKeys.viewLocationAndBiddersOnMap.tr
+                          : TKeys.viewLocationOnMap.tr,
                     ),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
@@ -328,6 +357,53 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
     );
   }
 
+  /// Web parity: cancelled / reassignment / paid banners.
+  List<Widget> _statusBanners(AvailableBookingModel booking) {
+    final status = booking.status.trim().toLowerCase();
+    final paymentStatus = booking.paymentStatus.trim().toLowerCase();
+    final banners = <Widget>[];
+
+    if (paymentStatus == 'paid' && controller.selectedBidId != null) {
+      final method = booking.paymentMethod.trim();
+      banners.add(_NoticeBanner(
+        icon: Icons.check_circle_outline,
+        color: const Color(0xFF059669),
+        text: booking.cashReceived
+            ? TKeys.cashReceivedByTechnicianMsg.tr
+            : method.isNotEmpty
+                ? TKeys.paidViaMsg.trParams({'method': method})
+                : TKeys.paidMsg.tr,
+      ));
+    }
+
+    if (status == 'pending_reassignment') {
+      banners.add(_NoticeBanner(
+        icon: Icons.autorenew_rounded,
+        color: const Color(0xFF0284C7),
+        text: TKeys.pendingReassignmentMsg.tr,
+      ));
+    }
+
+    if (status == 'cancelled' && booking.cancellationReason.trim().isNotEmpty) {
+      final reason = booking.cancellationReason.trim();
+      final by = booking.cancelledBy.trim().toLowerCase();
+      banners.add(_NoticeBanner(
+        icon: Icons.warning_amber_rounded,
+        color: const Color(0xFFE11D48),
+        text: switch (by) {
+          'customer' => TKeys.cancelledByYouReason.trParams({'reason': reason}),
+          'technician' =>
+            TKeys.cancelledByTechnicianReason.trParams({'reason': reason}),
+          _ => TKeys.cancelledWithReason.trParams({'reason': reason}),
+        },
+      ));
+    }
+
+    return [
+      for (final banner in banners) ...[const SizedBox(height: 14), banner],
+    ];
+  }
+
   Future<String?> _promptReason(BuildContext context, String title, String hint) async {
     final ctrl = TextEditingController();
     return showDialog<String>(
@@ -357,12 +433,53 @@ class MyBookingDetailsPage extends GetView<MyBookingDetailsController> {
   Future<bool> _confirmTaskCompletion(BuildContext context) async {
     final confirmed = await AppServices.showConfirm(
       title: TKeys.markTaskComplete.tr,
-      message: 'Confirm that the technician has finished this job.',
+      message: TKeys.confirmTaskCompletionMsg.tr,
       confirmText: TKeys.confirm.tr,
       cancelText: TKeys.cancel.tr,
     );
 
     return confirmed ?? false;
+  }
+}
+
+/// One-line coloured notice (status banners, payment / lock notes).
+class _NoticeBanner extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  const _NoticeBanner({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurface),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -392,7 +509,7 @@ class _PaymentDueBanner extends StatelessWidget {
               Icon(Icons.payments_outlined, color: colors.primary, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Payment required',
+                TKeys.paymentRequired.tr,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -401,7 +518,7 @@ class _PaymentDueBanner extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'You selected a technician for this booking. Pay the booking fee to let them start.',
+            TKeys.paymentDueInfo.tr,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),
@@ -418,7 +535,7 @@ class _PaymentDueBanner extends StatelessWidget {
                 backgroundColor: Colors.transparent,
               ),
               icon: const Icon(Icons.payment_outlined),
-              label: const Text('Pay Now'),
+              label: Text(TKeys.payNow.tr),
             ),
           ),
         ],
@@ -545,7 +662,7 @@ class _CashPendingBanner extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Cash payment: hand ৳$amount to the technician. They will confirm once received.',
+              TKeys.cashPendingHandMsg.trParams({'amount': '$amount'}),
               style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurface),
             ),
           ),
@@ -589,14 +706,14 @@ class _FeedbackSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Rate your experience',
+            TKeys.rateYourExperience.tr,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            'Complete the remaining feedback for this booking.',
+            TKeys.remainingFeedbackMsg.tr,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),
@@ -607,7 +724,7 @@ class _FeedbackSection extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: _openCombinedSheet,
               icon: const Icon(Icons.rate_review_outlined),
-              label: Text('Rate & Review'),
+              label: Text(TKeys.rateAndReview.tr),
             ),
           ),
         ],
@@ -727,7 +844,7 @@ class _CombinedFeedbackSheetState extends State<_CombinedFeedbackSheet> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'Rate your experience',
+                    TKeys.rateYourExperience.tr,
                     style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 20),
@@ -746,11 +863,11 @@ class _CombinedFeedbackSheetState extends State<_CombinedFeedbackSheet> {
                       controller: _serviceReviewController,
                       minLines: 2, maxLines: 4,
                       validator: (v) => (v == null || v.trim().isEmpty)
-                          ? 'Please write a service review'
+                          ? TKeys.serviceReviewRequired.tr
                           : null,
                       decoration: InputDecoration(
                         labelText: TKeys.reviewService.tr,
-                        hintText: 'Tell us about the service',
+                        hintText: TKeys.serviceReviewHint.tr,
                         alignLabelWithHint: true,
                         border: const OutlineInputBorder(),
                       ),
@@ -774,8 +891,9 @@ class _CombinedFeedbackSheetState extends State<_CombinedFeedbackSheet> {
                       controller: _techCommentController,
                       minLines: 2, maxLines: 4,
                       decoration: InputDecoration(
-                        labelText: '${TKeys.rateTechnician.tr} (optional)',
-                        hintText: 'Add a comment about the technician',
+                        labelText:
+                            '${TKeys.rateTechnician.tr} ${TKeys.optionalSuffix.tr}',
+                        hintText: TKeys.techCommentHint.tr,
                         alignLabelWithHint: true,
                         border: const OutlineInputBorder(),
                       ),
@@ -821,9 +939,10 @@ class _CouponTicket extends StatelessWidget {
 
   String get _discountLabel {
     if (coupon.type == 'percentage') {
-      return '${coupon.percentage.toInt()}% OFF';
+      return TKeys.couponOffLabel
+          .trParams({'value': '${coupon.percentage.toInt()}%'});
     }
-    return '৳${coupon.amount.toInt()} OFF';
+    return TKeys.couponOffLabel.trParams({'value': '৳${coupon.amount.toInt()}'});
   }
 
   String? get _daysLeft {
@@ -831,8 +950,8 @@ class _CouponTicket extends StatelessWidget {
     if (end == null) return null;
     final diff = end.difference(DateTime.now()).inDays;
     if (diff < 0) return null;
-    if (diff == 0) return 'Last day';
-    return '$diff days left';
+    if (diff == 0) return TKeys.couponLastDay.tr;
+    return TKeys.couponDaysLeft.trParams({'days': '$diff'});
   }
 
   @override
@@ -905,7 +1024,8 @@ class _CouponTicket extends StatelessWidget {
                     ),
                     if (coupon.type == 'percentage')
                       Text(
-                        'Save ৳${coupon.discountFor(basePrice)}',
+                        TKeys.couponSaveAmount.trParams(
+                            {'amount': '${coupon.discountFor(basePrice)}'}),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -1126,13 +1246,13 @@ class _ComplaintSheetState extends State<_ComplaintSheet> {
                     controller: _titleController,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please enter a title';
+                        return TKeys.complaintTitleRequired.tr;
                       }
                       return null;
                     },
                     decoration: InputDecoration(
                       labelText: TKeys.complaintTitle.tr,
-                      hintText: 'e.g. Rude behavior, late arrival',
+                      hintText: TKeys.complaintTitleHint.tr,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -1143,13 +1263,13 @@ class _ComplaintSheetState extends State<_ComplaintSheet> {
                     maxLines: 5,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please describe the issue';
+                        return TKeys.complaintReasonRequired.tr;
                       }
                       return null;
                     },
                     decoration: InputDecoration(
                       labelText: TKeys.complaintReason.tr,
-                      hintText: 'Tell us what went wrong',
+                      hintText: TKeys.complaintReasonHint.tr,
                       alignLabelWithHint: true,
                       border: const OutlineInputBorder(),
                     ),
@@ -1218,7 +1338,7 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
       final paid = await controller.payBookingOnline();
       if (paid) {
         AppServices.showSuccess(
-          'Payment confirmed. The technician can now start the job.',
+          TKeys.bookingPaymentConfirmedMsg.tr,
           title: TKeys.success.tr,
         );
       }
@@ -1241,7 +1361,7 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
 
     Navigator.of(context).pop();
     AppServices.showSuccess(
-      'Payment confirmed. The technician can now start the job.',
+      TKeys.bookingPaymentConfirmedMsg.tr,
       title: TKeys.success.tr,
     );
   }
@@ -1292,7 +1412,7 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'A technician has been selected. Pay the platform fee + bid amount to confirm.',
+                    TKeys.bookingPaySheetInfo.tr,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
@@ -1432,7 +1552,7 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
                                         ? Colors.orange.shade700
                                         : colors.onSurface,
                                   )),
-                              Text('Pay the technician directly after service',
+                              Text(TKeys.cashAfterServiceInfo.tr,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                       color: colors.onSurfaceVariant)),
                             ],
@@ -1840,7 +1960,7 @@ class _BidderProfileSheet extends StatelessWidget {
                           ),
                           const SizedBox(width: 2),
                           Text(
-                            'rating',
+                            TKeys.rating.tr,
                             style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                           ),
                         ],
@@ -1856,7 +1976,7 @@ class _BidderProfileSheet extends StatelessWidget {
                           ),
                           const SizedBox(width: 2),
                           Text(
-                            'jobs done',
+                            TKeys.jobsDoneLabel.tr,
                             style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                           ),
                         ],
@@ -1881,14 +2001,14 @@ class _BidderProfileSheet extends StatelessWidget {
                 children: [
                   _ProfileInformationRow(
                     icon: Icons.payments_outlined,
-                    label: 'Bid amount',
+                    label: TKeys.bidAmount.tr,
                     value: '৳${bid.price}',
                   ),
                   if (bid.estimatedArrival.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     _ProfileInformationRow(
                       icon: Icons.access_time_outlined,
-                      label: 'Estimated arrival',
+                      label: TKeys.estimatedArrival.tr,
                       value: bid.estimatedArrival,
                     ),
                   ],
@@ -1896,7 +2016,7 @@ class _BidderProfileSheet extends StatelessWidget {
                     const SizedBox(height: 8),
                     _ProfileInformationRow(
                       icon: Icons.message_outlined,
-                      label: 'Bid message',
+                      label: TKeys.bidMessage.tr,
                       value: bid.message,
                     ),
                   ],
@@ -1911,7 +2031,10 @@ class _BidderProfileSheet extends StatelessWidget {
             Obx(() {
               final bookingStatus =
                   controller.booking.value?.status.trim().toLowerCase() ?? '';
-              final canBookTechnician = bookingStatus == 'bidding_open';
+              final bidStatus = bid.status.trim().toLowerCase();
+              // Same as web/API: only active (or schedule-conflict) bids can be accepted
+              final canBookTechnician = bookingStatus == 'bidding_open' &&
+                  (bidStatus == 'active' || bidStatus == 'schedule_conflict');
 
               if (!canBookTechnician) {
                 return const SizedBox.shrink();
@@ -1954,8 +2077,8 @@ class _BidderProfileSheet extends StatelessWidget {
                       : const Icon(Icons.event_available_rounded),
                   label: Text(
                     controller.isBookingTechnician.value
-                        ? 'Booking...'
-                        : 'Book Now',
+                        ? TKeys.bookingInProgress.tr
+                        : TKeys.bookNow.tr,
                   ),
                 ),
               );
@@ -2110,7 +2233,7 @@ class _BookingCard extends StatelessWidget {
           const SizedBox(height: 16),
           _SectionTitle(
             icon: Icons.engineering_outlined,
-            title: "Requirments",
+            title: TKeys.requirementsTitle.tr,
 
           ),
 
@@ -2146,7 +2269,8 @@ class _BookingCard extends StatelessWidget {
             const SizedBox(height: 8),
             _InfoRow(
               icon: Icons.pending_actions_outlined,
-              text: booking.status.replaceAll('_', ' '),
+              text: BookingStatusHelper.of(booking.status.trim().toLowerCase())
+                  .label,
             ),
           ],
         ],
@@ -2219,7 +2343,7 @@ class _BidCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Tap to view profile',
+                          TKeys.tapToViewProfile.tr,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.primary,
                           ),
@@ -2245,7 +2369,8 @@ class _BidCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 _InfoRow(
                   icon: Icons.access_time_outlined,
-                  text: 'Estimated arrival: ${bid.estimatedArrival}',
+                  text: TKeys.estimatedArrivalValue
+                      .trParams({'eta': bid.estimatedArrival}),
                 ),
               ],
               if (bid.message.isNotEmpty) ...[

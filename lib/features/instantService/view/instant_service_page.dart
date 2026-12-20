@@ -158,7 +158,7 @@ class InstantServicePage extends GetView<InstantServiceController> {
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         final n = int.tryParse(v?.trim() ?? '');
-                        if (n == null || n < 0) return TKeys.enterPrice.tr;
+                        if (n == null || n <= 0) return TKeys.enterPrice.tr;
                         if (n > InstantServiceController.maxAmount) return TKeys.amountTooLarge.tr;
                         return null;
                       },
@@ -212,15 +212,27 @@ class InstantServicePage extends GetView<InstantServiceController> {
 
               const SizedBox(height: 14),
 
-              TextFormField(
-                controller: controller.districtController,
-                maxLength: 100,
-                decoration: InputDecoration(
-                  labelText: '${TKeys.district.tr} ${TKeys.optionalSuffix.tr}',
-                  prefixIcon: const Icon(Icons.map_outlined),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-              ),
+              Obx(() {
+                final names = controller.districts.map((d) => d.name).toList();
+                final selected = controller.selectedDistrict.value;
+                final isBangla = Get.locale?.languageCode == 'bn';
+                return DropdownButtonFormField<String>(
+                  initialValue: names.contains(selected) ? selected : null,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: '${TKeys.district.tr} ${TKeys.optionalSuffix.tr}',
+                    prefixIcon: const Icon(Icons.map_outlined),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  items: controller.districts
+                      .map((d) => DropdownMenuItem<String>(
+                            value: d.name,
+                            child: Text(d.localizedName(isBangla)),
+                          ))
+                      .toList(),
+                  onChanged: (value) => controller.selectedDistrict.value = value,
+                );
+              }),
 
               const SizedBox(height: 18),
 

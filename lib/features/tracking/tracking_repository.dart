@@ -30,15 +30,15 @@ class TrackingRepository {
         _networkInfo = networkInfo ?? NetworkInfo();
 
   /// Technician calls this every 5s to broadcast their position.
+  /// Throws so the map can stop when the server refuses (e.g. 403: not the
+  /// assigned technician, 404: booking gone).
   Future<void> updateTechnicianLocation(
       String bookingId, double lat, double lng) async {
     if (!await _networkInfo.isConnected) return;
-    try {
-      await _dio.put(
-        ApiEndpoints.updateTechnicianLocation(bookingId),
-        data: {'lat': lat, 'lng': lng},
-      );
-    } catch (_) {}
+    await _dio.put(
+      ApiEndpoints.updateTechnicianLocation(bookingId),
+      data: {'lat': lat, 'lng': lng},
+    );
   }
 
   /// Customer calls this every 5s to get technician position.

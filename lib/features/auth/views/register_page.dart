@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:kaj_ache/core/utils/translation_keys.dart';
 import '../controllers/register_controller.dart';
 import 'widgets/google_sign_in_button.dart';
+import '../utils/bd_phone.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -180,8 +181,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     if (value == null || value.trim().isEmpty) {
                       return TKeys.phoneRequired.tr;
                     }
-                    if (!GetUtils.isPhoneNumber(value.trim())) {
-                      return TKeys.enterValidPhone.tr;
+                    if (!BdPhone.isValid(value)) {
+                      return TKeys.invalidBdPhone.tr;
                     }
                     return null;
                   },

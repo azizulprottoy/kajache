@@ -26,6 +26,9 @@ class KajAcheApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       translations:   AppTranslations(),
+      // Saved choice, else Bangla (see LocalStorageService.language)
+      locale: Get.find<LocaleController>().locale,
+      // Only used for keys missing from the Bangla map
       fallbackLocale: const Locale('en', 'US'),
       supportedLocales: const [
         Locale('en', 'US'),

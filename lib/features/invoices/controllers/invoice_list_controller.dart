@@ -21,6 +21,34 @@ class InvoiceListController extends GetxController {
 
   int _page = 1;
 
+  /// Filters, same as the web (query params on GET /invoice/my).
+  static const types = [
+    'system_fee',
+    'booking_fee',
+    'instant_service_fee',
+    'recruitment_fee',
+    'subscription_fee',
+  ];
+  static const statuses = ['paid', 'partially_refunded', 'refunded'];
+  final filterType = ''.obs;
+  final filterStatus = ''.obs;
+
+  bool get isFiltered => filterType.value.isNotEmpty || filterStatus.value.isNotEmpty;
+
+  /// Applies new filters and reloads from page 1 (with the spinner).
+  void setFilters({String? type, String? status}) {
+    final nextType = type ?? filterType.value;
+    final nextStatus = status ?? filterStatus.value;
+    if (nextType == filterType.value && nextStatus == filterStatus.value) return;
+    filterType.value = nextType;
+    filterStatus.value = nextStatus;
+    invoices.clear();
+    hasMore.value = true;
+    fetchInvoices();
+  }
+
+  void clearFilters() => setFilters(type: '', status: '');
+
   @override
   void onInit() {
     super.onInit();
@@ -33,8 +61,17 @@ class InvoiceListController extends GetxController {
     if (showSpinner) isLoading.value = true;
     errorMessage.value = null;
     loadMoreError.value = false;
+    final type = filterType.value;
+    final status = filterStatus.value;
     try {
-      final result = await repository.getMyInvoices(page: 1, limit: _pageSize);
+      final result = await repository.getMyInvoices(
+        page: 1,
+        limit: _pageSize,
+        paymentType: type,
+        status: status,
+      );
+      // The filters changed while this page was loading: drop it.
+      if (type != filterType.value || status != filterStatus.value) return;
       _page = result.page;
       hasMore.value = result.hasMore;
       invoices.assignAll(result.invoices);
@@ -46,7 +83,10 @@ class InvoiceListController extends GetxController {
         AppServices.showApiError(e);
       }
     } finally {
-      isLoading.value = false;
+      // A newer (re-filtered) load owns the spinner.
+      if (type == filterType.value && status == filterStatus.value) {
+        isLoading.value = false;
+      }
     }
   }
 
@@ -55,10 +95,15 @@ class InvoiceListController extends GetxController {
     isLoadingMore.value = true;
     loadMoreError.value = false;
     try {
+      final type = filterType.value;
+      final status = filterStatus.value;
       final result = await repository.getMyInvoices(
         page: _page + 1,
         limit: _pageSize,
+        paymentType: type,
+        status: status,
       );
+      if (type != filterType.value || status != filterStatus.value) return;
       _page = result.page;
       hasMore.value = result.hasMore;
       final known = invoices.map((e) => e.id).toSet();

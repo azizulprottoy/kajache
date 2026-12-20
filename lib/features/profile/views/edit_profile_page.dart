@@ -5,6 +5,7 @@ import '../../../core/utils/translation_keys.dart';
 import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/custom_text_field.dart';
 import '../../../shared/widgets/serachable_dropdown_field.dart';
+import '../../auth/utils/bd_phone.dart';
 import '../controllers/profile_controller.dart';
 import 'package:kaj_ache/shared/widgets/app_network_image.dart';
 import 'profile_page.dart' show profileMaxWidth;
@@ -101,11 +102,26 @@ class EditProfilePage extends GetView<ProfileController> {
                       keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 14),
-                    ProfileField(
+                    // Same Bangladesh mobile rule as registration (web + API)
+                    TextFormField(
                       controller: controller.phoneController,
-                      label: TKeys.phone.tr,
-                      icon: Icons.phone_outlined,
                       keyboardType: TextInputType.phone,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return TKeys.phoneRequired.tr;
+                        }
+                        if (!BdPhone.isValid(value)) {
+                          return TKeys.invalidBdPhone.tr;
+                        }
+                        return null;
+                      },
+                      decoration: InputDecoration(
+                        labelText: TKeys.phone.tr,
+                        prefixIcon: const Icon(Icons.phone_outlined),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     SearchableDropdownField(

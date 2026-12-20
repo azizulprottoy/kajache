@@ -11,6 +11,7 @@ import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/job_feedback_sheets.dart';
 import '../controller/available_recruitment_requests_controller.dart';
 import '../model/recruitment_request_model.dart';
+import '../../my_bids/technician_access.dart';
 
 /// Fetches the post, then opens the apply sheet. Ignores taps while a sheet
 /// is already opening.
@@ -64,7 +65,12 @@ class AvailableRecruitmentRequestsPage
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                SizedBox(height: MediaQuery.sizeOf(context).height * 0.3),
+                // Pending / rejected / no plan → Verify & Plan
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: TechnicianAccessBanner(),
+                ),
+                SizedBox(height: MediaQuery.sizeOf(context).height * 0.2),
                 Icon(Icons.badge_outlined, size: 64, color: colorScheme.outline),
                 const SizedBox(height: 16),
                 Center(
@@ -90,10 +96,13 @@ class AvailableRecruitmentRequestsPage
                 child: ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  itemCount: controller.availableRequests.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 14),
+                  itemCount: controller.availableRequests.length + 1,
+                  separatorBuilder: (_, index) =>
+                      SizedBox(height: index == 0 ? 0 : 14),
                   itemBuilder: (context, index) {
-                    final item = controller.availableRequests[index];
+                    // Pending / rejected / no plan → Verify & Plan
+                    if (index == 0) return const TechnicianAccessBanner();
+                    final item = controller.availableRequests[index - 1];
                     return _JobOpeningCard(
                       item: item,
                       onTap: () => _openApplySheet(controller, item.id),

@@ -68,9 +68,16 @@ class MyInstantServicesPage extends GetView<MyInstantServicesController> {
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            itemCount: controller.instantServices.length,
+            itemCount:
+                controller.instantServices.length + (controller.hasMore ? 1 : 0),
             separatorBuilder: (_, __) => const SizedBox(height: 14),
             itemBuilder: (context, index) {
+              if (index >= controller.instantServices.length) {
+                return _LoadMoreFooter(
+                  isLoading: controller.isLoadingMore,
+                  onPressed: controller.loadMore,
+                );
+              }
               final item = controller.instantServices[index];
               final statusInfo = BookingStatusHelper.of(item.status);
 
@@ -312,6 +319,37 @@ class _SummaryItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "Load more" footer for paged lists.
+class _LoadMoreFooter extends StatelessWidget {
+  final RxBool isLoading;
+  final VoidCallback onPressed;
+
+  const _LoadMoreFooter({required this.isLoading, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Center(
+        child: Obx(() => isLoading.value
+            ? const Padding(
+                padding: EdgeInsets.all(8),
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              )
+            : OutlinedButton.icon(
+                onPressed: onPressed,
+                icon: const Icon(Icons.expand_more_rounded),
+                label: Text(TKeys.loadMore.tr),
+              )),
+      ),
     );
   }
 }

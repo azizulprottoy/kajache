@@ -23,7 +23,17 @@ class InvoiceListPage extends GetView<InvoiceListController> {
         title: TKeys.invoices.tr,
         showLanguageToggle: true,
       ),
-      body: Obx(() {
+      body: Column(
+        children: [
+          const _InvoiceFilters(),
+          Expanded(child: _buildList()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildList() {
+    return Obx(() {
         if (controller.isLoading.value && controller.invoices.isEmpty) {
           return const _InvoiceListShimmer();
         }
@@ -45,7 +55,7 @@ class InvoiceListPage extends GetView<InvoiceListController> {
         if (controller.invoices.isEmpty) {
           return _ScrollableMessage(
             onRefresh: controller.fetchInvoices,
-            child: _EmptyInvoices(),
+            child: _EmptyInvoices(filtered: controller.isFiltered),
           );
         }
 
@@ -79,8 +89,93 @@ class InvoiceListPage extends GetView<InvoiceListController> {
             ),
           ),
         );
-      }),
-    );
+      });
+  }
+}
+
+/// Type + status dropdowns (web: InvoicesView filters).
+class _InvoiceFilters extends GetView<InvoiceListController> {
+  const _InvoiceFilters();
+
+  @override
+  Widget build(BuildContext context) {
+    InputDecoration deco(String label) => InputDecoration(
+          labelText: label,
+          isDense: true,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        );
+
+    return Obx(() {
+      final type = controller.filterType.value;
+      final status = controller.filterStatus.value;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('type-$type'),
+                    initialValue: type,
+                    isExpanded: true,
+                    decoration: deco(TKeys.invoiceType.tr),
+                    items: [
+                      DropdownMenuItem(
+                        value: '',
+                        child: Text(TKeys.invoiceAllTypes.tr),
+                      ),
+                      for (final t in InvoiceListController.types)
+                        DropdownMenuItem(
+                          value: t,
+                          child: Text(
+                            InvoiceFormat.typeLabel(t),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (v) => controller.setFilters(type: v ?? ''),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('status-$status'),
+                    initialValue: status,
+                    isExpanded: true,
+                    decoration: deco(TKeys.invoiceStatusLabel.tr),
+                    items: [
+                      DropdownMenuItem(
+                        value: '',
+                        child: Text(TKeys.invoiceAllStatuses.tr),
+                      ),
+                      for (final st in InvoiceListController.statuses)
+                        DropdownMenuItem(
+                          value: st,
+                          child: Text(
+                            InvoiceFormat.status(st).label,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (v) => controller.setFilters(status: v ?? ''),
+                  ),
+                ),
+              ],
+            ),
+            if (controller.isFiltered)
+              TextButton.icon(
+                onPressed: controller.clearFilters,
+                icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+                label: Text(TKeys.invoiceClearFilters.tr),
+              ),
+          ],
+        ),
+      );
+    });
   }
 }
 
@@ -255,6 +350,10 @@ class _ScrollableMessage extends StatelessWidget {
 }
 
 class _EmptyInvoices extends StatelessWidget {
+  final bool filtered;
+
+  const _EmptyInvoices({this.filtered = false});
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -271,7 +370,7 @@ class _EmptyInvoices extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            TKeys.invoiceNoInvoices.tr,
+            filtered ? TKeys.invoiceNoMatches.tr : TKeys.invoiceNoInvoices.tr,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
@@ -280,7 +379,9 @@ class _EmptyInvoices extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            TKeys.invoiceNoInvoicesMsg.tr,
+            filtered
+                ? TKeys.invoiceNoMatchesMsg.tr
+                : TKeys.invoiceNoInvoicesMsg.tr,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
