@@ -31,6 +31,12 @@ class PaymentRepository {
     return [];
   }
 
+  /// Manual transfers (a typed transaction ID) are no longer accepted for
+  /// fees: the API refuses them because nobody can verify them. Fees are paid
+  /// online (bKash / EPS), from the wallet, or for a booking's job price in
+  /// cash, all offered separately. So fee checkouts list no manual methods.
+  Future<List<PaymentMethodModel>> getFeePaymentMethods() async => const [];
+
   Future<List<CouponModel>> getCoupons() async {
     final isConnected = await _networkInfo.isConnected;
     if (!isConnected) throw Exception('No internet connection.');

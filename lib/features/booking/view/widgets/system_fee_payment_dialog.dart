@@ -139,7 +139,7 @@ class _SystemFeePaymentDialogState extends State<SystemFeePaymentDialog> {
   Future<void> _loadMethods() async {
     List<PaymentMethodModel> methods = const [];
     try {
-      methods = (await PaymentRepository().getPaymentMethods())
+      methods = (await PaymentRepository().getFeePaymentMethods())
           .where(_isFeeMethod)
           .toList();
     } catch (_) {

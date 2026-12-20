@@ -175,7 +175,7 @@ class MyBookingDetailsController extends GetxController {
   Future<void> _fetchPaymentMethods() async {
     isLoadingPaymentMethods.value = true;
     try {
-      final methods = await _paymentRepository.getPaymentMethods();
+      final methods = await _paymentRepository.getFeePaymentMethods();
       paymentMethodsList.assignAll(methods);
       if (methods.isNotEmpty) selectedPaymentMethod.value = methods.first;
     } catch (_) {
