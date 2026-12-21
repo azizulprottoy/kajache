@@ -44,8 +44,8 @@ class ServiceModel {
   // Category id; the list API sends it unpopulated, details may populate it
   final String categoryId;
 
-  /// Fee the customer pays to publish a booking for bidding. Mirrors the
-  /// backend: bidPlacementFee, else bookingFee, else 50.
+  /// Platform fee (the service's bookingFee), paid up front to publish a
+  /// booking for bidding.
   final double systemFee;
 
   ServiceModel({
@@ -63,7 +63,7 @@ class ServiceModel {
     required this.updatedAt,
     required this.image,
     this.categoryId = '',
-    this.systemFee = 50,
+    this.systemFee = 0,
   });
 
   factory ServiceModel.fromJson(Map<String, dynamic> json) {
@@ -92,10 +92,7 @@ class ServiceModel {
       categoryId: json['category'] is Map
           ? (json['category']['_id']?.toString() ?? '')
           : (json['category']?.toString() ?? ''),
-      systemFee: double.tryParse(
-            (json['bidPlacementFee'] ?? json['bookingFee'])?.toString() ?? '',
-          ) ??
-          50,
+      systemFee: double.tryParse(json['bookingFee']?.toString() ?? '') ?? 0,
     );
   }
 

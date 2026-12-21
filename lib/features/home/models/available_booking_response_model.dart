@@ -146,7 +146,7 @@ class AvailableBookingModel {
   AvailableBookingModel({
     required this.id,
     this.title = '',
-    this.systemFee = 50,
+    this.systemFee = 0,
     required this.serviceId,
     required this.serviceTitle,
     required this.serviceSlug,
@@ -237,7 +237,13 @@ class AvailableBookingModel {
     return AvailableBookingModel(
       id: json['_id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
-      systemFee: int.tryParse(json['systemFee']?.toString() ?? '') ?? 50,
+      // Up-front platform fee: what was paid once paid, else the bookingFee due
+      systemFee: int.tryParse(
+            (json['systemFeePaid'] == true ? json['systemFee'] : json['bookingFee'])
+                    ?.toString() ??
+                '',
+          ) ??
+          0,
       serviceId: service['_id']?.toString() ?? '',
       serviceTitle: service['title']?.toString() ?? 'Service',
       serviceSlug: service['slug']?.toString() ?? '',
@@ -398,9 +404,9 @@ class AvailableBookingModel {
       (myBidId != null && myBidId!.isNotEmpty && myBidId == selectedBidRef) ||
       myBidStatus?.trim().toLowerCase() == 'selected';
 
-  /// What the customer pays: platform (booking) fee + the selected bid.
-  int get amountDue =>
-      bookingFee + (selectedBid?.price ?? myBidPrice ?? 0);
+  /// What the customer pays once a bid is selected: the job price only.
+  /// The platform fee (bookingFee) was paid up front.
+  int get amountDue => selectedBid?.price ?? myBidPrice ?? 0;
 
   BookingBidModel? get selectedBid {
     if (selectedBidRef != null && selectedBidRef!.isNotEmpty) {

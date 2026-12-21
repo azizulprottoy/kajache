@@ -55,7 +55,8 @@ class MyBookingDetailsController extends GetxController {
   int get basePaymentAmount {
     final b = booking.value;
     if (b == null) return 0;
-    return b.bookingFee + (b.selectedBid?.price ?? 0);
+    // Platform fee (bookingFee) was paid up front; only the job price is due
+    return b.selectedBid?.price ?? 0;
   }
 
   int get finalPaymentAmount => basePaymentAmount - discountAmount;

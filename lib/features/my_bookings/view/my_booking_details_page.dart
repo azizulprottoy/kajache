@@ -1371,7 +1371,6 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final controller = widget.controller;
-    final bookingFee = controller.booking.value?.bookingFee ?? 0;
     final selectedBid = controller.booking.value?.selectedBid;
     final bidPrice = selectedBid?.price ?? 0;
 
@@ -1420,7 +1419,7 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Booking fee row
+                  // Job price (platform fee was paid up front)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
@@ -1436,22 +1435,6 @@ class _BookingPaymentSheetState extends State<_BookingPaymentSheet> {
                     ),
                     child: Column(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                TKeys.platformFee.tr,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                            Text('৳$bookingFee',
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
                         Row(
                           children: [
                             Expanded(

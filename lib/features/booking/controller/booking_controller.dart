@@ -27,7 +27,7 @@ class BookingController extends GetxController {
   final serviceTitle = ''.obs;
   final servicePrice = 0.0.obs;
   final serviceImage = ''.obs;
-  final systemFee = 50.0.obs;
+  final systemFee = 0.0.obs;
 
   /// Empty when the page was opened without a valid service argument.
   String serviceId = '';

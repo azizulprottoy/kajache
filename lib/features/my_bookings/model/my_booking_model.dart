@@ -41,7 +41,7 @@ class MyBookingModel {
     required this.bidsCount,
     required this.minLimit,
     required this.bookingFee,
-    this.systemFee = 50,
+    this.systemFee = 0,
     this.systemFeeRefunded = false,
     required this.paymentStatus,
     required this.status,
@@ -86,7 +86,8 @@ class MyBookingModel {
       bidsCount: _toInt(json['bidsCount']),
       minLimit: _toInt(json['minLimit']),
       bookingFee: _toInt(json['bookingFee']),
-      systemFee: json['systemFee'] == null ? 50 : _toInt(json['systemFee']),
+      // Up-front platform fee: what was paid once paid, else the bookingFee due
+      systemFee: _toInt(json['systemFeePaid'] == true ? json['systemFee'] : json['bookingFee']),
       systemFeeRefunded: json['systemFeeRefunded'] == true,
 
       paymentStatus: json['paymentStatus']?.toString() ?? '',
