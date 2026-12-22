@@ -4,7 +4,7 @@ description: "kaj ache! kaj ache . ."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 
-version: 1.0.9+9
+version: 1.1.2+112
 
 environment:
   sdk: ^3.9.2
@@ -16,37 +16,22 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  # ── State Management ──────────────────────────────────────────────────────
   get: ^4.6.6
-
-  # ── Networking ────────────────────────────────────────────────────────────
   dio: ^5.4.0
   connectivity_plus: ^5.0.2
-
-  # ── Storage ───────────────────────────────────────────────────────────────
   flutter_secure_storage: ^9.0.0
   get_storage: ^2.1.1
-
-  # ── Maps & Location ───────────────────────────────────────────────────────
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
   geolocator: ^14.0.2
-
-  # ── Images ────────────────────────────────────────────────────────────────
   cached_network_image: ^3.3.1
   image_picker: ^1.0.7
-
-  # ── UI ────────────────────────────────────────────────────────────────────
   shimmer: ^3.0.0
-  intl: ^0.20.2                # date & currency formatting
-
-  # ── Notifications ─────────────────────────────────────────────────────────
-
-  # ── Utils ─────────────────────────────────────────────────────────────────
+  intl: ^0.20.2
   url_launcher: ^6.2.5
-  webview_flutter: 4.10.0        # in-app web pages (terms, privacy)
-  flutter_html: ^3.0.0-beta.2   # render HTML descriptions
-  html_editor_enhanced: ^2.6.0  # rich text (HTML) authoring for description fields
+  webview_flutter: 4.10.0
+  flutter_html: ^3.0.0-beta.2
+  html_editor_enhanced: ^2.6.0
   firebase_core: ^5.0.0
   firebase_analytics: ^13.0.0
   firebase_messaging: ^17.0.0
@@ -54,7 +39,7 @@ dependencies:
   google_sign_in: ^7.2.0
   file_picker: ^10.3.10
   flutter_image_compress: ^2.5.1
-  package_info_plus: ^9.0.1   # build number for the update popup
+  package_info_plus: ^9.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
